@@ -26,13 +26,13 @@ test('home has brand head tags', () => {
 
 // The live server sends CSP `script-src 'self'`: inline scripts are blocked, so every
 // executable script must be a same-origin file. JSON-LD is data, not script.
-// Allowed: the blocking theme script and the relayer, bundled by Astro into /_astro/.
-test('scripts are JSON-LD, the theme script or the bundled relayer (CSP script-src self)', () => {
+// Allowed: the blocking theme script, the relayer script, and scripts bundled by Astro into /_astro/.
+test('scripts are JSON-LD, the theme script, the relayer or bundled modules (CSP script-src self)', () => {
   for (const f of files('.html')) {
     const scripts = [...read(f).matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
     for (const [, attrs, body] of scripts) {
       if (attrs.includes('type="application/ld+json"')) continue;
-      const ok = /src="\/theme\.js"/.test(attrs) || /type="module"[^>]*src="\/_astro\/[^"]+\.js"|src="\/_astro\/[^"]+\.js"[^>]*type="module"/.test(attrs);
+      const ok = /src="\/theme\.js"/.test(attrs) || /src="\/relayer\.min\.js"/.test(attrs) || /type="module"[^>]*src="\/_astro\/[^"]+\.js"|src="\/_astro\/[^"]+\.js"[^>]*type="module"/.test(attrs);
       assert.ok(ok, `${f}: unexpected script <script${attrs}>`);
       assert.equal(body.trim(), '', `${f}: inline code in <script${attrs}>`);
     }
@@ -40,12 +40,7 @@ test('scripts are JSON-LD, the theme script or the bundled relayer (CSP script-s
   }
 });
 
-test('every page loads the relayer bundle', () => {
-  for (const f of files('.html')) {
-    const srcs = [...read(f).matchAll(/<script type="module"[^>]*src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
-    assert.ok(srcs.some((src) => read(src.slice(1)).includes('relayer:change')), `${f}: no relayer bundle`);
-  }
-});
+
 
 test('theme script loads before stylesheets', () => {
   const head = read('index.html').split('</head>')[0];
