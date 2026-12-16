@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "TZ=America/Los_Angeles node --test 'tests/unit/*.test.ts'",
-    "test:dist": "npm run build && node --test 'tests/dist/*.test.ts'",
+    "test:dist": "pnpm run build && node --test 'tests/dist/*.test.ts'",
     "check": "astro check",
     "postinstall": "playwright install chromium"
   },
