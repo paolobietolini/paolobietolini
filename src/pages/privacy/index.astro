@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 
 // Keep in sync with privacy/it.astro and with the server setup it describes
 // (Traefik access log filter + logrotate, Remark42 compose in /srv/remark42).
-const updated = '7 November 2026';
+const updated = '16 December 2026';
 ---
 
 <Base title="Privacy" description="What data this site collects, why, and for how long.">
@@ -33,6 +33,13 @@ const updated = '7 November 2026';
       <li>
         <strong>No cookies.</strong> If you use the light/dark switch, your choice is saved in your browser's
         local storage. It never leaves your device.
+      </li>
+      <li>
+        <strong>A little JavaScript, and nothing is sent.</strong> Besides the light/dark switch, the pages load a
+        small script from this same server: a data layer called <code>relayer</code>. While the page is open, it
+        holds basic facts about that page in your browser's memory (its address, its title and, for posts, tags
+        and dates). Nothing is sent anywhere, saved on your device or shared with anyone, and it sets no cookies.
+        It holds no information about you.
       </li>
       <li>
         <strong>Server logs record only failed requests</strong> (pages not found, blocked or failed requests):

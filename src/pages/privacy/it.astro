@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 
 // Italian version of privacy/index.astro: keep the two in sync.
-const updated = '7 novembre 2026';
+const updated = '16 dicembre 2026';
 ---
 
 <Base title="Privacy" description="Quali dati raccoglie questo sito, perché e per quanto tempo." lang="it">
@@ -32,6 +32,13 @@ const updated = '7 novembre 2026';
       <li>
         <strong>Nessun cookie.</strong> Se usi l'interruttore chiaro/scuro, la scelta viene salvata nella memoria
         locale del browser. Non lascia mai il tuo dispositivo.
+      </li>
+      <li>
+        <strong>Un po' di JavaScript, ma non viene inviato nulla.</strong> Oltre all'interruttore chiaro/scuro, le
+        pagine caricano da questo stesso server un piccolo script: un data layer chiamato <code>relayer</code>.
+        Finché la pagina è aperta, tiene nella memoria del browser alcune informazioni sulla pagina stessa
+        (indirizzo, titolo e, per gli articoli, tag e date). Non viene inviato nulla, salvato sul tuo dispositivo o
+        condiviso con nessuno, e non imposta cookie. Non contiene informazioni su di te.
       </li>
       <li>
         <strong>I log del server registrano solo le richieste non riuscite</strong> (pagine inesistenti, richieste
