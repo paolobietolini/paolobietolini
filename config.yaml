@@ -20,6 +20,7 @@ site:
     - { label: GitHub, href: https://github.com/paolobietolini }
     - { label: LinkedIn, href: https://www.linkedin.com/in/paolobietolini }
     - { label: Mastodon, href: https://hachyderm.io/@sprawz, rel: me}
+    - { label: MacchinaZero, href: https://macchinazero.com/u/pbn }
   # DRAFT — edit me: homepage facts, about, skills and contact card.
   facts:
     - { label: Focus, value: GA4 · server-side GTM · consent mode · Adobe Tags · Adobe Analytics}
