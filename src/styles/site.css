@@ -349,15 +349,6 @@ a.chip:hover { color: var(--ink); border-color: var(--muted); }
 }
 
 .post-footer { margin-top: 56px; }
-#remark42 { min-height: 160px; }
-.post-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 40px;
-  padding-top: 32px;
-  border-top: 1px solid var(--rule);
-}
 .post-nav a { display: flex; flex-direction: column; gap: 6px; max-width: 48%; text-decoration: none; }
 .post-nav-next { margin-left: auto; text-align: right; }
 .post-nav-title { font-weight: 700; color: var(--ink); line-height: var(--lh-h3); }
