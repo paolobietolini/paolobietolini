@@ -164,7 +164,7 @@ services:
 ### Server di tagging
 
 Il cluster del/dei server di tracking è l'endpoint verso il quale mandare i dati e il punto di ingresso verso il server di anteprima, verso il quale viene eseguito un proxy.
-In poche parole le richieste che arrivano al server di tagging vengono reindirizzate al server di anteprima, e smistate verso gli altri endpoint (Google Ads, GA4, Meta etc).
+In poche parole il server di tagging inoltra le richieste di anteprima al server di anteprima e gestisce tutte le altre, inviando i dati agli altri endpoint (Google Ads, GA4, Meta etc).
 Infatti le variabili obbligatorie per questo server sono `CONTAINER_CONFIG` e `PREVIEW_SERVER_URL`.
 A seguire, lo snippet da inserire nel file Docker Compose, sotto `services:` come il server di anteprima:
 
@@ -463,7 +463,7 @@ Qualsiasi sia la soluzione scelta, ricorda che ogni istanza del cluster deve ess
 
 ### Server di anteprima
 
-Il server di anteprima **non ha bisogno di scalare**. Una singola istanza è sufficiente poiché viene utilizzata solo durante il debug e la configurazione dei tag, non per il traffico di produzione.
+Il server di anteprima **non deve scalare**. Google ne chiede [esattamente uno](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#manually_provision_a_preview_server), perché [con più di uno l'anteprima smette di funzionare](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#user-interface). Una sola istanza è comunque sufficiente, poiché viene utilizzata solo durante il debug e la configurazione dei tag, non per il traffico di produzione.
 
 ### Load balancer
 

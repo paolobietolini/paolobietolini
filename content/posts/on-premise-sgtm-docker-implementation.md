@@ -165,7 +165,7 @@ services:
 ### Tagging Server
 
 The tagging server cluster is the endpoint to which data is sent and the entry point to the preview server, to which a proxy is executed.
-In short, requests arriving at the tagging server are redirected to the preview server and routed to other endpoints (Google Ads, GA4, Meta, etc.).
+In short, the tagging server passes preview requests on to the preview server and handles all the others, sending the data to the other endpoints (Google Ads, GA4, Meta, etc.).
 The required variables for this server are `CONTAINER_CONFIG` and `PREVIEW_SERVER_URL`.
 Below is the snippet to insert in the Docker Compose file, under `services:` like the preview server:
 
@@ -464,7 +464,7 @@ Whichever solution you choose, remember that each cluster instance must be confi
 
 ### Preview Server
 
-The preview server **doesn't need to scale**. A single instance is sufficient since it's only used during tag debugging and configuration, not for production traffic.
+The preview server **must not scale**. Google asks for [exactly one](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#manually_provision_a_preview_server), because [with more than one the preview feature breaks](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#user-interface). One is also sufficient, since it's only used during tag debugging and configuration, not for production traffic.
 
 ### Load Balancer
 
