@@ -358,13 +358,41 @@ a.chip:hover { color: var(--ink); border-color: var(--muted); }
   .post-nav a { max-width: none; }
 }
 
-/* Code: Shiki emits light colours inline and dark ones as --shiki-dark vars.
-   The block background always comes from --surface. */
-.prose pre.astro-code { background-color: var(--surface) !important; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .astro-code span { color: var(--shiki-dark) !important; }
+/* Code: the generator marks tokens with hl-* classes (internal/site/highlight.go). GitHub's colours. */
+.prose pre.code {
+  --code-text: #24292e;
+  --code-comment: #6a737d;
+  --code-string: #032f62;
+  --code-const: #005cc5;
+  --code-keyword: #d73a49;
+  --code-call: #6f42c1;
+  --code-tag: #22863a;
+  color: var(--code-text);
 }
-:root[data-theme="dark"] .astro-code span { color: var(--shiki-dark) !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose pre.code {
+    --code-text: #e1e4e8;
+    --code-string: #9ecbff;
+    --code-const: #79b8ff;
+    --code-keyword: #f97583;
+    --code-call: #b392f0;
+    --code-tag: #85e89d;
+  }
+}
+:root[data-theme="dark"] .prose pre.code {
+  --code-text: #e1e4e8;
+  --code-string: #9ecbff;
+  --code-const: #79b8ff;
+  --code-keyword: #f97583;
+  --code-call: #b392f0;
+  --code-tag: #85e89d;
+}
+.hl-c { color: var(--code-comment); }
+.hl-s { color: var(--code-string); }
+.hl-n { color: var(--code-const); }
+.hl-k { color: var(--code-keyword); }
+.hl-f { color: var(--code-call); }
+.hl-t { color: var(--code-tag); }
 
 /* Footer */
 .site-footer {

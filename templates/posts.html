@@ -1,0 +1,11 @@
+{{define "main"}}
+<h1>Posts</h1>
+<nav class="tag-filter" aria-label="Topics">
+  <ul class="tag-list tag-list-sm">
+    {{range .Data.TopTags}}<li><a class="chip" href="/tags/{{.Slug}}/"><span aria-hidden="true">#</span> {{.Name}}</a></li>
+    {{end -}}
+  </ul>
+  <a class="meta" href="/tags/">All tags →</a>
+</nav>
+{{template "post-list" .Data.Posts}}
+{{end}}

@@ -180,7 +180,7 @@ func siteCSS(t *testing.T) string {
 	return re(`\s+`).ReplaceAllString(b.String(), "")
 }
 
-func jsonLD(t *testing.T, page string) []map[string]any {
+func readJSONLD(t *testing.T, page string) []map[string]any {
 	t.Helper()
 	var out []map[string]any
 	for _, m := range re(`(?s)<script type="application/ld\+json"[^>]*>(.*?)</script>`).FindAllStringSubmatch(page, -1) {
@@ -223,7 +223,7 @@ func TestHome(t *testing.T) {
 	if n := strings.Count(h, `class="featured-card"`); n != min(4, featured) {
 		t.Errorf("%d featured posts, want %d", n, min(4, featured))
 	}
-	ld := jsonLD(t, h)
+	ld := readJSONLD(t, h)
 	if len(ld) != 1 {
 		t.Fatalf("%d JSON-LD blocks", len(ld))
 	}
@@ -343,7 +343,7 @@ func TestPostPages(t *testing.T) {
 			t.Errorf("%s: subtitle %q", slug, sub)
 		}
 
-		lds := jsonLD(t, h)
+		lds := readJSONLD(t, h)
 		if len(lds) != 1 {
 			t.Fatalf("%s: %d JSON-LD blocks", slug, len(lds))
 		}

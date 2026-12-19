@@ -1,0 +1,96 @@
+{{define "styles"}}<link rel="stylesheet" href="{{asset "cv.css"}}">
+{{end}}
+
+{{define "main"}}{{$site := .Site}}{{with .Data}}
+<p class="resume-actions" data-track="Download PDF">
+  <a class="btn-primary" href="/cv.pdf" download="{{.PDFName}}">Download PDF <span aria-hidden="true">↓</span></a>
+</p>
+<article class="resume">
+  <header class="resume-header">
+    <h1>{{$site.Name}}</h1>
+    <p class="resume-headline">{{.CV.Headline}}</p>
+    <address class="resume-contact">
+      <ul class="resume-contact-list">
+        {{range .CV.Contacts}}<li>{{if .Href}}<a href="{{trustedURL .Href}}">{{.Label}}</a>{{else}}{{.Label}}{{end}}</li>
+        {{end -}}
+      </ul>
+    </address>
+  </header>
+
+  <section class="resume-section" aria-labelledby="cv-summary">
+    <h2 id="cv-summary">Summary</h2>
+    <p class="resume-summary">{{.CV.Summary}}</p>
+  </section>
+
+  <section class="resume-section" aria-labelledby="cv-experience">
+    <h2 id="cv-experience">Experience</h2>
+    <ol class="experience-list">
+      {{range .CV.Jobs}}<li class="experience-item">
+        <div class="experience-heading">
+          <h3>{{.Org}}</h3>
+          <p class="experience-location">{{.Location}}</p>
+        </div>
+        <ol class="experience-roles">
+          {{range .Roles}}<li class="experience-role">
+            <div class="experience-subheading">
+              <p class="experience-title">{{.Title}}</p>
+              <p class="experience-date"><time datetime="{{.From}}">{{monthYear .From}}</time> – {{if .To}}<time datetime="{{.To}}">{{monthYear .To}}</time>{{else}}Present{{end}}</p>
+            </div>
+            {{with .Points}}<ul class="experience-description">
+              {{range .}}<li>{{.}}</li>
+              {{end -}}
+            </ul>{{end}}
+          </li>
+          {{end -}}
+        </ol>
+      </li>
+      {{end -}}
+    </ol>
+  </section>
+
+  <section class="resume-section" aria-labelledby="cv-education">
+    <h2 id="cv-education">Education</h2>
+    <ul class="experience-list">
+      {{range .CV.Education}}<li class="experience-item">
+        <div class="experience-heading">
+          <h3>{{.School}}</h3>
+          <p class="experience-date"><time datetime="{{.From}}">{{.From}}</time> – <time datetime="{{.To}}">{{.To}}</time></p>
+        </div>
+        <p class="experience-title">{{.Degree}}</p>
+      </li>
+      {{end -}}
+    </ul>
+  </section>
+
+  <section class="resume-section" aria-labelledby="cv-projects">
+    <h2 id="cv-projects">Projects &amp; Activities</h2>
+    <ul class="project-list">
+      {{range .CV.Projects}}<li class="project-item">
+        <div class="project-heading">
+          <h3>{{.Title}}</h3>
+          {{with .Role}}<p class="project-role">{{.}}</p>{{end}}
+        </div>
+        {{with .Link}}<p class="project-link"><a href="{{.}}">{{linkText .}}</a></p>{{end}}
+        <p class="project-description">{{.Description}}</p>
+      </li>
+      {{end -}}
+    </ul>
+  </section>
+
+  <section class="resume-section" aria-labelledby="cv-skills">
+    <h2 id="cv-skills">Skills</h2>
+    <dl class="skills-list">
+      {{range $site.Skills}}<div class="skills-item"><dt>{{.Label}}</dt><dd>{{join .Items ", "}}</dd></div>
+      {{end -}}
+    </dl>
+  </section>
+
+  <section class="resume-section" aria-labelledby="cv-languages">
+    <h2 id="cv-languages">Languages</h2>
+    <dl class="skills-list">
+      {{range .CV.Languages}}<div class="skills-item"><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>
+      {{end -}}
+    </dl>
+  </section>
+</article>
+{{end}}{{end}}

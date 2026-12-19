@@ -1,0 +1,8 @@
+{{define "main"}}
+<p class="eyebrow meta">topics</p>
+<h1>Tags</h1>
+{{with .Data}}<ul class="tag-list tag-list-md">
+  {{range .}}<li><a class="chip" href="/tags/{{.Slug}}/"><span aria-hidden="true">#</span> {{.Name}} <span class="chip-count">· {{len .Posts}}</span></a></li>
+  {{end -}}
+</ul>{{else}}<p class="meta">No tags yet.</p>{{end}}
+{{end}}

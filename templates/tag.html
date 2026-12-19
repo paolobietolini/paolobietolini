@@ -1,0 +1,5 @@
+{{define "main"}}{{with .Data}}
+<p class="eyebrow meta"><a href="/tags/">tags</a> · {{len .Posts}} {{if eq (len .Posts) 1}}post{{else}}posts{{end}}</p>
+<h1># {{.Name}}</h1>
+{{template "post-list" .Posts}}
+{{end}}{{end}}

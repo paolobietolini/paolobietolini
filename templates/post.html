@@ -1,0 +1,45 @@
+{{define "main"}}{{$t := .Data.Labels}}{{with .Data}}
+<div class="post-layout{{if .TOC}} has-toc{{end}}">
+  <article class="prose">
+    <header class="post-header">
+      <h1>{{.Post.Title}}</h1>
+      <p class="post-subtitle">{{.Post.Description}}</p>
+      <div class="post-meta">
+        <p class="meta">{{.Post.Meta}}</p>
+        {{template "tags" .Post.Tags}}
+      </div>
+    </header>
+    {{with .TOC}}<details class="toc toc-inline">
+      <summary class="meta">{{$t.Contents}}</summary>
+      {{template "toc-items" .}}
+    </details>{{end}}
+    <div class="prose-body">
+{{.Post.HTML}}</div>
+    <footer class="post-footer">
+      {{with .Post.Tags}}<ul class="tag-list tag-list-md">
+        {{range .}}<li><a class="chip" href="/tags/{{tagSlug .}}/"><span aria-hidden="true">#</span> {{.}}</a></li>
+        {{end -}}
+      </ul>{{end}}
+      {{if or .Newer .Older}}<nav class="post-nav" aria-label="{{$t.Previous}} / {{$t.Next}}">
+        {{with .Older}}<a class="post-nav-prev" rel="prev" href="{{.URL}}">
+          <span class="meta">« {{$t.Previous}}</span>
+          <span class="post-nav-title">{{.Title}}</span>
+        </a>{{else}}<span></span>{{end}}
+        {{with .Newer}}<a class="post-nav-next" rel="next" href="{{.URL}}">
+          <span class="meta">{{$t.Next}} »</span>
+          <span class="post-nav-title">{{.Title}}</span>
+        </a>{{end}}
+      </nav>{{end}}
+    </footer>
+  </article>
+  {{with .TOC}}<nav class="toc toc-aside" aria-label="{{$t.Contents}}">
+    <p class="meta">{{$t.Contents}}</p>
+    {{template "toc-items" .}}
+  </nav>{{end}}
+</div>
+{{end}}{{end}}
+
+{{define "toc-items"}}<ol>
+  {{range .}}<li class="toc-level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+  {{end -}}
+</ol>{{end}}
