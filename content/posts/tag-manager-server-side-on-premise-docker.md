@@ -485,7 +485,7 @@ Entrambe queste configurazioni meritano articoli dedicati, ma è importante sape
 
 ### Aggiornamenti
 
-Quando Google Tag Manager notifica una nuova versione del contenitore, è necessario aggiornare l'immagine Docker.
+Quando Google Tag Manager chiede di aggiornare il server di tagging, è necessario aggiornare l'immagine Docker. Google [consiglia di farlo](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#update_the_tagging_server_version) almeno a ogni versione principale. Le versioni del contenitore che pubblichi in Tag Manager non lo richiedono: i server le applicano da soli, senza riavvio.
 
 #### Procedura base
 
@@ -504,7 +504,7 @@ docker compose up -d
 3. `docker compose up -d` → Ricrea i container con la nuova immagine
 
 > 💡
-> Verifica che nel tuo `docker-compose.yml` l'immagine sia esattamente `gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable`, altrimenti Docker userà quella definita nel file ignorando il pull manuale.
+> Verifica che nel tuo `.env` la variabile `IMAGE` sia esattamente `gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable`, altrimenti Docker userà quella definita lì ignorando il pull manuale.
 
 #### Aggiornamento automatico
 
