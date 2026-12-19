@@ -749,13 +749,13 @@ Among the questions I asked myself most frequently during this implementation, o
 
 The answer, despite initial difficulties, is **yes**, for several reasons:
 
-**Control and resilience**: The Internet as we know it is changing. Fewer and fewer companies control more and more infrastructure. Convenient? Yes. But it exposes us to concrete risks, as demonstrated by the AWS and Cloudflare outages mentioned at the beginning. Reducing dependencies on third-party services means having an alternative when others go down.
+**Control and resilience**: The Internet as we know it is changing. Fewer and fewer companies control more and more infrastructure. Convenient? Yes. But it exposes us to concrete risks, as demonstrated by the AWS and Cloudflare outages. Reducing dependencies on third-party services means having an alternative when others go down.
 
 **Knowledge**: Complexity pays off with skills that no one can take away from you. In the economy of total delegation, truly understanding how things work under the hood is a rare competitive advantage.
 
 **Savings**: Initial costs (VPS/On-premise server + time) are quickly amortized. My €5/month VPS runs this site, GTM server-side, and 4-5 other services. Doing the same on Google Cloud? Minimum €50-100/month, plus the risk of sudden increases.
 
-The final satisfaction? Immense, as promised at the beginning.
+The final satisfaction? Immense.
 
 If you have questions or want to share your implementation, contact me on [LinkedIn](https://www.linkedin.com/in/paolobietolini/).
 
