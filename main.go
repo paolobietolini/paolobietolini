@@ -1,4 +1,4 @@
-// Command paolobietolini builds the website.
+// Command paolobietolini builds paolobietolini.com into dist/, or previews it.
 package main
 
 import (
@@ -8,12 +8,24 @@ import (
 	"github.com/paolobietolini/paolobietolini/internal/site"
 )
 
+const usage = `usage: go run . <command>
+
+  build   write the site to dist/
+  serve   preview at http://localhost:4321
+`
+
 func main() {
-	out := "dist"
-	if len(os.Args) > 1 {
-		out = os.Args[1]
+	var err error
+	switch {
+	case len(os.Args) == 2 && os.Args[1] == "build":
+		err = site.Build(".", "dist", site.Options{Media: true})
+	case len(os.Args) == 2 && os.Args[1] == "serve":
+		err = site.Serve(".", "localhost:4321")
+	default:
+		fmt.Fprint(os.Stderr, usage)
+		os.Exit(2)
 	}
-	if err := site.Build(".", out, site.Options{Media: true}); err != nil {
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

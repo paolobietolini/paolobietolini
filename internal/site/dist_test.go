@@ -12,11 +12,32 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
 // Acceptance tests: they check a built site on disk and know nothing about how it was made.
-// DIST=path runs them against an existing build.
+// They build the real site once into a temporary folder; DIST=path checks an existing build instead.
+
+var buildOnce = sync.OnceValues(func() (string, error) {
+	dir, err := os.MkdirTemp("", "site-test-")
+	if err != nil {
+		return "", err
+	}
+	_, noChrome := chromePath()
+	out := filepath.Join(dir, "dist")
+	return out, Build("../..", out, Options{Media: noChrome == nil})
+})
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if os.Getenv("DIST") == "" {
+		if out, _ := buildOnce(); out != "" {
+			os.RemoveAll(filepath.Dir(out))
+		}
+	}
+	os.Exit(code)
+}
 
 func distDir(t *testing.T) string {
 	t.Helper()
@@ -26,8 +47,34 @@ func distDir(t *testing.T) string {
 		}
 		return d
 	}
-	t.Skip("set DIST to a built site")
-	return ""
+	out, err := buildOnce()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// Every URL and heading link the Astro site had must keep working: other sites link to them.
+// If you rename a heading on purpose, delete its line from testdata/links.txt.
+func TestOldLinksStillWork(t *testing.T) {
+	b, err := os.ReadFile("testdata/links.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, link := range strings.Fields(string(b)) {
+		path, id, _ := strings.Cut(link, "#")
+		if page := read(t, path+"index.html"); id != "" && !strings.Contains(page, `id="`+id+`"`) {
+			t.Errorf("gone: %s", link)
+		}
+	}
+}
+
+func TestNoInlineStyles(t *testing.T) {
+	for _, f := range distFiles(t, ".html") {
+		if m := re(`<[^>]*\sstyle=[^>]*>|<style`).FindString(read(t, f)); m != "" {
+			t.Errorf("%s: the CSP blocks %s", f, m)
+		}
+	}
 }
 
 func read(t *testing.T, name string) string {
@@ -100,12 +147,7 @@ func unquote(s string) string {
 
 func sourcePosts(t *testing.T) []sourcePost {
 	t.Helper()
-	var files []string
-	for _, dir := range []string{"../../content/posts", "../../src/content/posts"} {
-		if files, _ = filepath.Glob(dir + "/*.md"); len(files) > 0 {
-			break
-		}
-	}
+	files, _ := filepath.Glob("../../content/posts/*.md")
 	if len(files) == 0 {
 		t.Fatal("no source posts")
 	}
@@ -240,7 +282,7 @@ func TestHome(t *testing.T) {
 // The live CSP is `script-src 'self'`: inline scripts never run, so executable code must be a file.
 func TestEveryPage(t *testing.T) {
 	scripts := re(`(?s)<script([^>]*)>(.*?)</script>`)
-	okSrc := re(`src="/(theme\.js|relayer\.min\.js|(_astro|assets)/[^"]+\.js)"`)
+	okSrc := re(`src="/(theme\.js|relayer\.min\.js|assets/[^"]+\.js)"`)
 	toggle := re(`<button[^>]*data-theme-toggle[^>]*>`)
 	media := re(`<(?:img|video|source)[^>]*\ssrc="([^"]+)"`)
 	for _, f := range distFiles(t, ".html") {
@@ -388,6 +430,7 @@ func TestPostPages(t *testing.T) {
 }
 
 func TestSocialImages(t *testing.T) {
+	needChrome(t)
 	for _, slug := range postSlugs(t) {
 		png := read(t, "og/"+slug+".png")
 		if len(png) < 1000 || png[:4] != "\x89PNG" {
@@ -402,6 +445,7 @@ func TestSocialImages(t *testing.T) {
 }
 
 func TestCV(t *testing.T) {
+	needChrome(t)
 	h := read(t, "cv/index.html")
 	contains(t, "cv", h, `href="/cv.pdf"`, `href="tel:`)
 	if !re(`download="PaoloBietolini_\d{4}\.pdf"`).MatchString(h) {

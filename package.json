@@ -1,39 +1,7 @@
 {
   "name": "paolobietoliniastro",
-  "type": "module",
   "version": "0.0.1",
-  "engines": {
-    "node": ">=22.23.4"
-  },
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/build-pdf.mjs",
-    "preview": "astro preview",
-    "astro": "astro",
-    "test": "TZ=America/Los_Angeles node --test 'tests/unit/*.test.ts'",
-    "test:dist": "pnpm run build && node --test 'tests/dist/*.test.ts'",
-    "check": "astro check",
-    "postinstall": "playwright install chromium"
-  },
-  "dependencies": {
-    "@astrojs/rss": "4.0.20",
-    "@astrojs/sitemap": "3.7.8",
-    "astro": "^7.5.1",
-    "css-what": "^8.1.0",
-    "web-vitals": "^6.2.3"
-  },
-  "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@fontsource/geist-mono": "^5.3.0",
-    "@fontsource/schibsted-grotesk": "^5.3.0",
-    "@resvg/resvg-js": "^2.6.2",
-    "playwright": "^1.64.1",
-    "satori": "^0.64.3",
-    "typescript": "^6.0.3"
-  },
-  "allowScripts": {
-    "esbuild@0.25.12": true,
-    "sharp@0.34.5": true
-  },
-  "packageManager": "pnpm@12.16.1"
+  "private": true,
+  "type": "module",
+  "description": "Not a Node project: the site is built with Go. .design-sync looks up the package name here."
 }

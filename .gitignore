@@ -1,17 +1,9 @@
 # build output
 /dist/
 
-# generated types
-.astro/
-
-# dependencies
-node_modules/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# left over from the Astro version, safe to delete
+/node_modules/
+/.astro/
 
 # environment variables
 .env
@@ -32,7 +24,7 @@ ds-bundle/
 
 
 brand/
-# Astro reference build, used by the parity test during the Go rewrite
+# last Astro build, kept for comparison, safe to delete
 /.baseline/
 # cached social images
 /.cache/

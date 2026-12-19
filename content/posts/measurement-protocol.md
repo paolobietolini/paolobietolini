@@ -86,7 +86,7 @@ Prima di cominciare, assicurati di avere:
 2. **Endpoint del Measurement Protocol**: Tutte le richieste vanno inviate all'URL `https://www.google-analytics.com/mp/collect`.
 3. **Accesso a un editor di testo o un software per inviare richieste HTTP** (puoi iniziare con strumenti gratuiti come Postman o curl).
 4. **[Pianificazione accurata](#stila-un-piano-di-tracciamento-preciso)**
-5. **[Chiave API Segreta](#chiave-API)**
+5. **[Chiave API Segreta](#chiave-api)**
 
 ### Stila un piano di tracciamento preciso!
 
