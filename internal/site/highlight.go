@@ -2,6 +2,7 @@ package site
 
 import (
 	"html"
+	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -21,13 +22,16 @@ type language struct {
 	raw      string   // quote characters without backslash escapes
 	keywords map[string]bool
 	consts   map[string]bool
-	calls    bool // name( is a call
-	anyCase  bool // keywords ignore case
-	cpp      bool // #include and friends
-	regex    bool // /regex/ literals
-	shell    bool // first word is a command, -x is an option
-	keys     bool // "key": is a key (JSON)
+	calls    bool   // name( is a call
+	anyCase  bool   // keywords ignore case
+	cpp      bool   // #include and friends
+	regex    bool   // /regex/ literals
+	shell    bool   // first word is a command, -x is an option
+	keys     bool   // "key": is a key (JSON)
+	ops      string // operator characters, coloured like keywords
 }
+
+const operators = "=+-*/%<>!&|?^~"
 
 func words(s string) map[string]bool {
 	m := map[string]bool{}
@@ -38,18 +42,18 @@ func words(s string) map[string]bool {
 }
 
 var (
-	langC = &language{line: []string{"//"}, block: [2]string{"/*", "*/"}, quotes: []string{`"`, `'`}, calls: true, cpp: true,
+	langC = &language{line: []string{"//"}, block: [2]string{"/*", "*/"}, quotes: []string{`"`, `'`}, calls: true, cpp: true, ops: operators,
 		keywords: words(`auto break case char const continue default do double else enum extern float for goto if inline
 			int long register restrict return short signed sizeof static struct switch typedef union unsigned void
 			volatile while bool size_t ssize_t uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t FILE`),
 		consts: words("NULL EOF true false stdin stdout stderr")}
 	langJS = &language{line: []string{"//"}, block: [2]string{"/*", "*/"}, quotes: []string{`"`, `'`, "`"}, multi: "`",
-		calls: true, regex: true,
+		calls: true, regex: true, ops: operators,
 		keywords: words(`async await break case catch class const continue debugger default delete do else export extends
 			finally for from function if import in instanceof interface let new of return static switch throw try type
 			typeof var void while yield as enum implements private public readonly`),
-		consts: words("true false null undefined NaN Infinity this super window document globalThis")}
-	langPython = &language{line: []string{"#"}, quotes: []string{`"""`, `'''`, `"`, `'`}, calls: true,
+		consts: words("true false null undefined NaN Infinity this super arguments")}
+	langPython = &language{line: []string{"#"}, quotes: []string{`"""`, `'''`, `"`, `'`}, calls: true, ops: operators,
 		keywords: words(`and as assert async await break class continue def del elif else except finally for from global
 			if import in is lambda nonlocal not or pass raise return try while with yield`),
 		consts: words("True False None self")}
@@ -57,7 +61,7 @@ var (
 		keywords: words("if then else elif fi for while until do done case esac in function return export local set")}
 	langPowerShell = &language{line: []string{"#"}, block: [2]string{"<#", "#>"}, quotes: []string{`"`, `'`}, raw: `"'`,
 		shell: true, anyCase: true, keywords: words("if else elseif foreach for while function return param try catch")}
-	langSQL = &language{line: []string{"--"}, block: [2]string{"/*", "*/"}, quotes: []string{`"`, `'`, "`"}, calls: true, anyCase: true,
+	langSQL = &language{line: []string{"--"}, block: [2]string{"/*", "*/"}, quotes: []string{`"`, `'`, "`"}, calls: true, anyCase: true, ops: operators,
 		keywords: words(`select from where and or not in is as on join left right inner outer full cross group by order
 			having limit offset union all distinct case when then else end with insert into values update set delete
 			create table view over partition between like unnest asc desc interval`),
@@ -160,36 +164,41 @@ func (h *highlighter) code(l *language, s string) {
 		}
 		if l.shell {
 			switch {
-			case c == '\n' && last != '\\', c == '|', c == ';', c == '&', c == '(':
+			case c == '\n' && last != '\\', c == ';', c == '(':
 				command = true
 				take("", 1)
 				if c == '\n' {
 					last = '\n'
 				}
 				continue
+			case c == '|', c == '&':
+				command = true
+				take("k", prefixLen(rest, func(r rune) bool { return r == '|' || r == '&' }))
+				continue
+			case c == '<', c == '>':
+				take("k", prefixLen(rest, func(r rune) bool { return r == '<' || r == '>' }))
+				continue
 			case c == '-' && startsWord:
 				take("n", 1+prefixLen(rest[1:], func(r rune) bool { return isWord(r) || r == '-' }))
 				continue
-			case !unicode.IsSpace(rune(c)) && startsWord:
+			case shellWord(c):
 				// A whole word at once: in paths and URLs, parts that look like keywords or numbers are not.
-				n := strings.IndexAny(rest, " \t\n|;&()\"'`")
-				if n < 0 {
-					n = len(rest)
-				}
-				if n == 0 {
-					break
-				}
+				n := prefixLen(rest, func(r rune) bool { return r >= utf8.RuneSelf || shellWord(byte(r)) })
 				word := rest[:n]
 				switch {
-				case l.keyword(word):
+				case startsWord && l.keyword(word):
 					take("k", n)
 				case command && strings.Contains(word, "="):
 					take("", n) // VAR=value before the command
-				case command && word != "$" && word != ">":
+				case command && word != "$" && word != "\\":
 					take("f", n)
 					command = false
-				default:
+				case word == "$" || word == "\\":
 					take("", n)
+				case prefixLen(word, isDigit) == n:
+					take("n", n)
+				default:
+					take("s", n)
 				}
 				continue
 			}
@@ -211,6 +220,13 @@ func (h *highlighter) code(l *language, s string) {
 			default:
 				take("", n)
 			}
+		case strings.IndexByte(l.ops, c) >= 0:
+			// Stop before a comment: a = b /* c */.
+			n := 1
+			for n < len(rest) && strings.IndexByte(l.ops, rest[n]) >= 0 && l.comment(rest[n:], false, last) == 0 {
+				n++
+			}
+			take("k", n)
 		default:
 			take("", size)
 			if c == '\n' {
@@ -265,6 +281,10 @@ func (l *language) str(s string) int {
 	return 0
 }
 
+func shellWord(c byte) bool {
+	return c >= utf8.RuneSelf || strings.IndexByte(" \t\n\r|;&()<>\"'`", c) < 0
+}
+
 func regexLen(s string) int {
 	class := false
 	for i := 1; i < len(s) && s[i] != '\n'; i++ {
@@ -290,6 +310,8 @@ func numberLen(s string) int {
 	return n
 }
 
+var yamlConst = regexp.MustCompile(`^(true|false|null|-?[0-9]+(\.[0-9]+)?)$`)
+
 func (h *highlighter) yaml(s string) {
 	l := &language{quotes: []string{`"`, `'`}, raw: `'`}
 	for line := range strings.Lines(s) {
@@ -299,7 +321,9 @@ func (h *highlighter) yaml(s string) {
 		if i := strings.Index(body, ":"); i > 0 && !strings.ContainsAny(body[:i], " #\"'") &&
 			(i+1 == len(body) || body[i+1] == ' ' || body[i+1] == '\n') {
 			h.token("t", body[:i])
-			body = body[i:]
+			value := strings.TrimLeft(body[i+1:], " ")
+			h.text(body[i : len(body)-len(value)])
+			body = value
 		}
 		for body != "" {
 			if n := l.str(body); n > 0 {
@@ -311,12 +335,20 @@ func (h *highlighter) yaml(s string) {
 				h.text(body[n:])
 				break
 			} else {
-				// Plain text up to the next quote or " #" comment.
+				// A plain value, up to the next quote or " #" comment.
 				n := 1
 				for n < len(body) && body[n] != '"' && body[n] != '\'' && !(body[n] == '#' && body[n-1] == ' ') {
 					n++
 				}
-				h.text(body[:n])
+				value := strings.TrimSpace(body[:n])
+				class := "s"
+				if yamlConst.MatchString(value) {
+					class = "n"
+				}
+				start := strings.Index(body[:n], value)
+				h.text(body[:start])
+				h.token(class, value)
+				h.text(body[start+len(value) : n])
 				body = body[n:]
 			}
 		}
