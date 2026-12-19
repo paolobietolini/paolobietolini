@@ -74,7 +74,7 @@ Durante o dopo aver creato il contenitore Server clicca sull'ID dello stesso in 
 
 Copiala, la utilizzeremo in seguito.
 
-Questa stringa, decriptata, restituisce i seguenti dati:
+Questa stringa, decodificata, restituisce i seguenti dati:
 
 ```
 id=GTM-12345
@@ -83,6 +83,8 @@ auth=KqmEMI8P@cwLGh4GF8YMb
 ```
 
 Ovvero i riferimenti al contenitore che verranno passati successivamente all'immagine Docker.
+
+Base64 è una codifica, non una cifratura: chiunque abbia questa stringa può leggere questi dati. Trattala come una password.
 
 ## Configurazione DNS e sottodomini
 

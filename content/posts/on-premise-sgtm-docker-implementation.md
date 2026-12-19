@@ -75,7 +75,7 @@ During or after creating the Server container, click its ID in the top right (GT
 
 Copy it, we'll use it later.
 
-This string, when decrypted, returns the following data:
+This string, when decoded, returns the following data:
 
 ```
 id=GTM-12345
@@ -84,6 +84,8 @@ auth=KqmEMI8P@cwLGh4GF8YMb
 ```
 
 These are the container references that will be passed to the Docker image later.
+
+Base64 is an encoding, not encryption: anyone who has this string can read these values. Treat it like a password.
 
 ## DNS Configuration and Subdomains
 
