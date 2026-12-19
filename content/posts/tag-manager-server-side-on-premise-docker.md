@@ -598,12 +598,12 @@ Docker accumula immagini vecchie nel tempo. Per pulire quelle inutilizzate:
 # Rimuove immagini non utilizzate
 docker image prune -a
 
-# Pulizia completa (immagini, container, volumi, network)
+# Pulizia completa (immagini, container fermi, network, cache di build)
 docker system prune -a
 ```
 
 > ⚠️
-> Attenzione: `docker system prune -a` elimina TUTTO ciò che non è in uso, inclusi volumi e network personalizzati. Usa con cautela.
+> Attenzione: `docker system prune -a` elimina TUTTO ciò che non è in uso, inclusi container fermi e network personalizzati. Solo i volumi [vengono conservati](https://docs.docker.com/reference/cli/docker/system/prune/): per eliminare anche quelli anonimi devi aggiungere `--volumes`. Usa con cautela.
 
 #### Rotazione log
 

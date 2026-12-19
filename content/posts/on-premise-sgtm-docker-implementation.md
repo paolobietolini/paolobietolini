@@ -599,12 +599,12 @@ Docker accumulates old images over time. To clean unused ones:
 # Remove unused images
 docker image prune -a
 
-# Complete cleanup (images, containers, volumes, networks)
+# Complete cleanup (images, stopped containers, networks, build cache)
 docker system prune -a
 ```
 
 > ⚠️
-> Warning: `docker system prune -a` deletes EVERYTHING not in use, including custom volumes and networks. Use with caution.
+> Warning: `docker system prune -a` deletes EVERYTHING not in use, including stopped containers and custom networks. Only volumes [are kept](https://docs.docker.com/reference/cli/docker/system/prune/): to delete the anonymous ones too, you have to add `--volumes`. Use with caution.
 
 #### Log Rotation
 
