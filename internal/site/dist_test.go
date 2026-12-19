@@ -69,6 +69,27 @@ func TestOldLinksStillWork(t *testing.T) {
 	}
 }
 
+// A preload that does not match how the CSS asks for the font makes the browser download it twice.
+func TestFontPreloads(t *testing.T) {
+	css := siteCSS(t)
+	for _, f := range distFiles(t, ".html") {
+		h := read(t, f)
+		links := re(`<link rel="preload"[^>]*>`).FindAllString(h, -1)
+		if len(links) != 3 {
+			t.Errorf("%s: %d preloads", f, len(links))
+		}
+		for _, l := range links {
+			font := first(re(`href="([^"]*)"`), l)
+			if !strings.Contains(l, ` as="font" type="font/woff2" crossorigin`) || !strings.Contains(css, `url("`+font+`")`) {
+				t.Errorf("%s: bad preload %s", f, l)
+			}
+		}
+		if strings.Index(h, `rel="preload"`) > strings.Index(h, `rel="stylesheet"`) {
+			t.Errorf("%s: preloads come too late", f)
+		}
+	}
+}
+
 func TestNoInlineStyles(t *testing.T) {
 	for _, f := range distFiles(t, ".html") {
 		if m := re(`<[^>]*\sstyle=[^>]*>|<style`).FindString(read(t, f)); m != "" {

@@ -1,10 +1,14 @@
 package site
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"html"
+	"image"
+	"image/color"
+	"image/draw"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
@@ -47,6 +51,9 @@ func TestMedia(t *testing.T) {
 	if r, g, b, _ := img.At(5, 625).RGBA(); r>>8 != 0x14 || g>>8 != 0x12 || b>>8 != 0x1f {
 		t.Errorf("bottom edge is #%02x%02x%02x, want the brand background", r>>8, g>>8, b>>8)
 	}
+	if _, ok := img.(*image.Paletted); !ok {
+		t.Errorf("the image is %T, want a small palette", img)
+	}
 	pdf, err := os.ReadFile(filepath.Join(out, "cv.pdf"))
 	if err != nil || !strings.HasPrefix(string(pdf), "%PDF-") {
 		t.Errorf("cv.pdf: %v", err)
@@ -59,6 +66,46 @@ func TestMedia(t *testing.T) {
 	before, _ := filepath.Glob(filepath.Join(root, ".cache/og/*.png"))
 	if len(before) != 1 {
 		t.Errorf("cache: %v", before)
+	}
+}
+
+func TestShrinkKeepsCommonColoursExactly(t *testing.T) {
+	src := image.NewRGBA(image.Rect(0, 0, 300, 10))
+	draw.Draw(src, src.Bounds(), image.NewUniform(color.RGBA{20, 18, 31, 255}), image.Point{}, draw.Src)
+	for x := range 256 { // more shades than the palette holds
+		src.Set(x, 0, color.RGBA{uint8(x), uint8(x), uint8(x), 255})
+	}
+	got := shrink(src)
+	if len(got.Palette) != cardColours {
+		t.Errorf("%d colours", len(got.Palette))
+	}
+	if got.At(0, 5) != (color.RGBA{20, 18, 31, 255}) {
+		t.Errorf("background became %v", got.At(0, 5))
+	}
+	if again := shrink(src); !bytes.Equal(again.Pix, got.Pix) {
+		t.Error("the same image gave two results")
+	}
+}
+
+// A small purple logo next to a lot of grey text must stay purple.
+func TestShrinkKeepsRareColours(t *testing.T) {
+	src := image.NewRGBA(image.Rect(0, 0, 256, 101))
+	for x := range 256 {
+		for y := range 100 {
+			src.Set(x, y, color.RGBA{uint8(x), uint8(x), uint8(x), 255})
+		}
+		src.Set(x, 100, color.RGBA{uint8(x * 164 / 255), uint8(x * 147 / 255), uint8(x), 255})
+	}
+	got := shrink(src)
+	for x := range 256 {
+		for _, y := range []int{0, 100} {
+			a, b := src.RGBAAt(x, y), got.At(x, y).(color.RGBA)
+			for _, d := range []int{int(a.R) - int(b.R), int(a.G) - int(b.G), int(a.B) - int(b.B)} {
+				if max(d, -d) > 16 {
+					t.Fatalf("%v became %v", a, b)
+				}
+			}
+		}
 	}
 }
 

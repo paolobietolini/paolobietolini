@@ -2,19 +2,24 @@ package site
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"errors"
 	"fmt"
 	"html/template"
 	"image"
+	"image/color"
 	"image/draw"
 	"image/png"
+	"maps"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -26,6 +31,7 @@ import (
 const (
 	cardWidth, cardHeight = 1200, 630
 	sheetColumns          = 4
+	cardColours           = 64
 	sheetCards            = 24 // larger sheets get close to Chrome's texture limit
 )
 
@@ -100,7 +106,7 @@ func (b *builder) writeMedia(posts []*Post) error {
 		return err
 	}
 	cached := func(p *Post) string {
-		key := sha256.Sum256(fmt.Appendf(nil, "%s\x00%s\x00%s", design, p.Title, p.Date))
+		key := sha256.Sum256(fmt.Appendf(nil, "%d\x00%s\x00%s\x00%s", cardColours, design, p.Title, p.Date))
 		return filepath.Join(cache, fmt.Sprintf("%s-%x.png", p.ID, key[:6]))
 	}
 	var missing []*Post
@@ -195,11 +201,58 @@ func savePNG(file string, sheet image.Image, at image.Point) error {
 	card := image.NewRGBA(image.Rect(0, 0, cardWidth, cardHeight))
 	draw.Draw(card, card.Bounds(), sheet, at, draw.Src)
 	var out bytes.Buffer
-	if err := (&png.Encoder{CompressionLevel: png.BestCompression}).Encode(&out, card); err != nil {
+	if err := (&png.Encoder{CompressionLevel: png.BestCompression}).Encode(&out, shrink(card)); err != nil {
 		return err
 	}
 	if err := os.WriteFile(file+".tmp", out.Bytes(), 0o644); err != nil {
 		return err
 	}
 	return os.Rename(file+".tmp", file)
+}
+
+// shrink reduces a card to a small palette. The cards are flat colours with smooth letter edges, so
+// the file gets about three times smaller and looks the same. The eight most common
+// colours are kept exactly; after that it keeps adding the colour that is furthest from all the others,
+// so the few purple pixels of the logo count as much as the text.
+func shrink(src *image.RGBA) *image.Paletted {
+	count := map[color.RGBA]int{}
+	for i := 0; i < len(src.Pix); i += 4 {
+		count[color.RGBA{src.Pix[i], src.Pix[i+1], src.Pix[i+2], src.Pix[i+3]}]++
+	}
+	colours := slices.SortedFunc(maps.Keys(count), func(a, b color.RGBA) int { // a fixed order, so builds repeat
+		return cmp.Or(count[b]-count[a], cmp.Compare(a.R, b.R), cmp.Compare(a.G, b.G), cmp.Compare(a.B, b.B), cmp.Compare(a.A, b.A))
+	})
+	var palette color.Palette
+	nearest := map[color.RGBA]uint8{}
+	missBy := make([]int, len(colours))
+	for i := range missBy {
+		missBy[i] = math.MaxInt32
+	}
+	for next := 0; len(palette) < min(cardColours, len(colours)); {
+		added := colours[next]
+		palette = append(palette, added)
+		worst := -1
+		for i, c := range colours {
+			if d := distance(c, added); d < missBy[i] {
+				missBy[i], nearest[c] = d, uint8(len(palette)-1)
+			}
+			if missBy[i] > worst {
+				worst, next = missBy[i], i
+			}
+		}
+		if len(palette) < min(8, len(colours)) {
+			next = len(palette)
+		}
+	}
+	out := image.NewPaletted(src.Bounds(), palette)
+	for i := range out.Pix {
+		p := src.Pix[i*4:]
+		out.Pix[i] = nearest[color.RGBA{p[0], p[1], p[2], p[3]}]
+	}
+	return out
+}
+
+func distance(a, b color.RGBA) int {
+	r, g, bl, al := int(a.R)-int(b.R), int(a.G)-int(b.G), int(a.B)-int(b.B), int(a.A)-int(b.A)
+	return r*r + g*g + bl*bl + al*al
 }
