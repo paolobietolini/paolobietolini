@@ -386,10 +386,10 @@ curl -H 'x-gtm-server-preview: TUO_TOKEN_QUI' \
   'https://sgtm.ecommerce.comm/g/collect?v=2&en=page_view'
 ```
 
-Controlla nei log di Caddy che le richieste arrivino:
+Controlla nei log di Caddy che le richieste arrivino (serve `-i`, perché Caddy scrive il nome dell'header come `X-Gtm-Server-Preview`):
 
 ```bash
-tail -f /var/log/caddy/sgtm-tagging.log | grep preview
+tail -f /var/log/caddy/sgtm-tagging.log | grep -i preview
 ```
 
 Cause comuni:
@@ -433,10 +433,10 @@ Verifica la configurazione del container Web in GTM:
 - Tag lato client devono essere configurati per inviare a server-side
 - Controlla in GTM Preview che i tag server-side si attivino
 
-Controlla i log del container:
+Controlla i log del container (senza `2>&1`, `grep` non vede ciò che viene scritto su standard error):
 
 ```bash
-docker logs sgtm-prod | grep error
+docker logs sgtm-prod 2>&1 | grep -i error
 ```
 
 ## Scalabilit&agrave;
