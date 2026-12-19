@@ -1,5 +1,5 @@
 ---
-title: "Google Tag Manager Server-Side: Implementazione  On-Premise con Docker"
+title: "Google Tag Manager Server-Side: Implementazione On-Premise con Docker"
 date: 2025-12-12
 lang: it
 translation: on-premise-sgtm-docker-implementation
@@ -15,7 +15,7 @@ Per molte aziende, questo si traduce in migliaia di Euro all'anno solo per il tr
 Esiste un'alternativa: implementare GTM Server-Side su infrastruttura self-hosted.
 Questa soluzione offre:
 
-- **Riduzione costi**: VPS da $5-20/mese vs cloud managed
+- **Riduzione costi**: VPS da €5-20/mese vs cloud managed
 - **Compliance on-premise**: Essenziale per settori regolamentati (banking, healthcare, finance)
 - **Controllo totale**: Zero dipendenza da rate limit o pricing changes di terze parti
 - **Scalabilità prevedibile**: Costi fissi, nessuna sorpresa a fine mese
@@ -727,7 +727,7 @@ sudo caddy reload --config /etc/caddy/Caddyfile
 
 ### Load Balancer
 
-Quando usi Google Tag Manager Server-Side (GTM SS) e attivi la modalità anteprima, il server container impiega più tempo del normale per rispondere,fino a 20 secondi.
+Quando usi Google Tag Manager Server-Side (GTM SS) e attivi la modalità anteprima, il server container impiega più tempo del normale per rispondere, fino a 20 secondi.
 La modalità preview deve:
 
 - stabilire una connessione continua con il server GTM,
