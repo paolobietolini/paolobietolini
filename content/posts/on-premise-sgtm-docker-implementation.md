@@ -292,7 +292,7 @@ sgtm.ecommerce.comm {
 ```
 
 After saving the changes, run this command to format and load the new settings:
-`sudo caddy fmt --overwrite && sudo caddy reload`
+`sudo caddy fmt --overwrite /etc/caddy/Caddyfile && sudo caddy reload --config /etc/caddy/Caddyfile`
 
 > 💡
 > The configuration file uses some useful directives:
@@ -707,7 +707,7 @@ docker compose down
 docker compose up -d
 
 # Reload Caddy
-sudo caddy reload
+sudo caddy reload --config /etc/caddy/Caddyfile
 ```
 
 > 💡
