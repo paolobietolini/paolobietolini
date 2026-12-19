@@ -394,6 +394,7 @@ tail -f /var/log/caddy/sgtm-tagging.log | grep -i preview
 
 Cause comuni:
 
+- Un ad-blocker lascia vuota la pagina di anteprima: la lista [EasyPrivacy](https://easylist.to/), attiva di default in uBlock Origin, blocca tutti gli host che iniziano con `sgtm.` (disattiva l'ad-blocker per quella pagina)
 - `PREVIEW_SERVER_URL` configurato male nel container prod
 - Container preview non in ascolto sulla porta corretta
 - Caddy non passa correttamente gli header (`header_up`)
@@ -472,7 +473,7 @@ In Docker Swarm, il load balancing interno è gestito automaticamente. In Kubern
 
 Questa implementazione self-hosted apre la strada a configurazioni più avanzate che approfondirò in articoli successivi.
 
-**Same-Origin Implementation**: una volta che hai il controllo completo del tuo server GTM, puoi configurarlo per servire il contenitore dallo stesso dominio del tuo sito (es. `ecommerce.comm/gtm` invece di `sgtm.ecommerce.comm`). Questo approccio migliora significativamente la privacy, riduce i problemi con gli ad-blocker e rende il tracking praticamente indistinguibile dal traffico normale del sito.
+**Same-Origin Implementation**: una volta che hai il controllo completo del tuo server GTM, puoi configurarlo per servire il contenitore dallo stesso dominio del tuo sito (es. `ecommerce.comm/gtm` invece di `sgtm.ecommerce.comm`). Questo approccio migliora significativamente la privacy e riduce i problemi con gli ad-blocker, ma non li elimina: la lista EasyPrivacy blocca anche il percorso `/g/collect?` di GA4 su qualsiasi dominio.
 
 **Google Tag Gateway**: con il server self-hosted puoi implementare il Tag Gateway, un layer aggiuntivo che semplifica la gestione delle destinazioni (Google Ads, GA4, Meta) e ottimizza l'invio dei dati. Particolarmente utile se gestisci multiple proprietà o hai bisogno di routing complessi dei dati.
 

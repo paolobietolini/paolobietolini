@@ -395,6 +395,7 @@ tail -f /var/log/caddy/sgtm-tagging.log | grep -i preview
 
 Common causes:
 
+- An adblocker keeps the preview page empty: the [EasyPrivacy](https://easylist.to/) list, on by default in uBlock Origin, blocks every host name that starts with `sgtm.` (turn the adblocker off for that page)
 - `PREVIEW_SERVER_URL` incorrectly configured in prod container
 - Preview container not listening on correct port
 - Caddy not correctly passing headers (`header_up`)
@@ -473,7 +474,7 @@ In Docker Swarm, internal load balancing is handled automatically. In Kubernetes
 
 This self-hosted implementation opens the door to more advanced configurations.
 
-**Same-Origin Implementation**: once you have complete control over your GTM server, you can configure it to serve the container from the same domain as your site (e.g., `ecommerce.comm/gtm` instead of `sgtm.ecommerce.comm`). This approach significantly improves privacy, reduces adblocker issues, and makes tracking virtually indistinguishable from normal site traffic. For a path-based implementation example, see the [Google Tag Gateway vs Server-Side GTM](/posts/google-tag-gateway-vs-server-side-gtm/#setup-server-side-gtm-path-based-approach) comparison guide.
+**Same-Origin Implementation**: once you have complete control over your GTM server, you can configure it to serve the container from the same domain as your site (e.g., `ecommerce.comm/gtm` instead of `sgtm.ecommerce.comm`). This approach significantly improves privacy and reduces adblocker issues, but it doesn't remove them: the EasyPrivacy list also blocks GA4's `/g/collect?` path on any domain. For a path-based implementation example, see the [Google Tag Gateway vs Server-Side GTM](/posts/google-tag-gateway-vs-server-side-gtm/#setup-server-side-gtm-path-based-approach) comparison guide.
 
 **Google Tag Gateway**: Google Tag Gateway is a CDN-level reverse proxy that makes Google tag requests load from your own domain — without requiring a server you manage. It only handles Google tag traffic (GA4, Google Ads, gtag.js), but setup takes 5-10 minutes via Cloudflare or GCP. For a detailed comparison of when to use Tag Gateway versus sGTM (or both together), see [Google Tag Gateway vs Server-Side GTM](/posts/google-tag-gateway-vs-server-side-gtm/).
 
