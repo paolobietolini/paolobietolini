@@ -605,23 +605,23 @@ docker system prune -a
 
 #### Log Rotation
 
-Caddy logs grow indefinitely. Configure automatic rotation by creating `/etc/logrotate.d/caddy`:
+Caddy [rotates its log files by itself](https://caddyserver.com/docs/caddyfile/directives/log): by default it starts a new file at 100 MiB and keeps at most 10 old files, for up to 90 days. If you want other limits, set them in the `log` block of each site, for example:
 
 ```
-/var/log/caddy/*.log {
-    daily
-    rotate 14
-    compress
-    delaycompress
-    notifempty
-    missingok
-    postrotate
-        systemctl reload caddy
-    endscript
+log {
+        output file /var/log/caddy/sgtm-tagging.log {
+                roll_size 50MiB
+                roll_keep 5
+                roll_keep_for 720h
+        }
+        format json
 }
 ```
 
-Or clean manually:
+> ⚠️
+> Don't use logrotate on these files: when it renames a log, Caddy keeps writing to the renamed file, even after a reload. If you already created `/etc/logrotate.d/caddy`, delete it.
+
+You can also clean manually:
 
 ```bash
 # Empty logs while keeping files
