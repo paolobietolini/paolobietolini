@@ -147,15 +147,16 @@ echo PREVIEW_SERVER_URL=https://sgtm-preview.ecommerce.comm >> .env
 Nel tuo file Docker Compose inserisci quanto segue:
 
 ```yaml
-gtm_preview:
-  image: ${IMAGE}
-  container_name: sgtm-preview
-  environment:
-    CONTAINER_CONFIG: ${CONTAINER_CONFIG}
-    RUN_AS_PREVIEW_SERVER: 'true'
-  restart: always
-  ports:
-    - '127.0.0.1:8082:8080'
+services:
+  gtm_preview:
+    image: ${IMAGE}
+    container_name: sgtm-preview
+    environment:
+      CONTAINER_CONFIG: ${CONTAINER_CONFIG}
+      RUN_AS_PREVIEW_SERVER: 'true'
+    restart: always
+    ports:
+      - '127.0.0.1:8082:8080'
 ```
 
 ### Server di tagging
@@ -163,18 +164,18 @@ gtm_preview:
 Il cluster del/dei server di tracking è l'endpoint verso il quale mandare i dati e il punto di ingresso verso il server di anteprima, verso il quale viene eseguito un proxy.
 In poche parole le richieste che arrivano al server di tagging vengono reindirizzate al server di anteprima, e smistate verso gli altri endpoint (Google Ads, GA4, Meta etc).
 Infatti le variabili obbligatorie per questo server sono `CONTAINER_CONFIG` e `PREVIEW_SERVER_URL`.
-A seguire, lo snippet da inserire nel file Docker Compose
+A seguire, lo snippet da inserire nel file Docker Compose, sotto `services:` come il server di anteprima:
 
 ```yaml
-gtm_production:
-  image: ${IMAGE}
-  container_name: sgtm-prod
-  environment:
-    CONTAINER_CONFIG: ${CONTAINER_CONFIG}
-    PREVIEW_SERVER_URL: ${PREVIEW_SERVER_URL}
-  restart: always
-  ports:
-    - '127.0.0.1:8081:8080'
+  gtm_production:
+    image: ${IMAGE}
+    container_name: sgtm-prod
+    environment:
+      CONTAINER_CONFIG: ${CONTAINER_CONFIG}
+      PREVIEW_SERVER_URL: ${PREVIEW_SERVER_URL}
+    restart: always
+    ports:
+      - '127.0.0.1:8081:8080'
 ```
 
 > 💡
