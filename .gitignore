@@ -32,3 +32,7 @@ ds-bundle/
 
 
 brand/
+# Astro reference build, used by the parity test during the Go rewrite
+/.baseline/
+# cached social images
+/.cache/
