@@ -22,3 +22,14 @@ const year = new Date().getFullYear();
   </div>
   <p class="meta">© {year} {site.name} · Built with Astro · <a href="/privacy/">Privacy</a></p>
 </footer>
+<script>
+relayer.push({
+  event: 'pageView',
+  page: {
+    type: '',
+    title: document.title.match(/^([^·]+)/)[0].trim(),
+    language: document.documentElement.lang,
+    pageId: Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(window.location.pathname)))).map(b => b.toString(16).padStart(2, "0")).join(""),
+  }
+});
+</script>
