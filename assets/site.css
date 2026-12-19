@@ -307,6 +307,7 @@ a.chip:hover { color: var(--ink); border-color: var(--muted); }
 }
 .post-meta .meta { margin: 0; }
 .post-meta .tag-list-sm { margin: 0; }
+.post-translation { margin: 20px 0 0; }
 .prose :is(h2, h3, h4) { scroll-margin-top: 88px; }
 
 .toc ol { list-style: none; margin: 0; padding: 0; }

@@ -197,3 +197,26 @@ func TestRealPostsLoad(t *testing.T) {
 		}
 	}
 }
+
+func TestLinkTranslations(t *testing.T) {
+	it := func(to string) func(*Post) { return func(p *Post) { p.Lang, p.translationID = "it", to } }
+	draft := func(p *Post) { p.Draft = true }
+
+	a, b := post("a", "2026-08-03"), post("b", "2026-08-03", it("a"))
+	if err := linkTranslations([]*Post{a, b}); err != nil || a.Translation != b || b.Translation != a {
+		t.Errorf("not linked both ways: %v", err)
+	}
+	a, b = post("a", "2026-08-03", draft), post("b", "2026-08-03", it("a"))
+	if err := linkTranslations([]*Post{a, b}); err != nil || a.Translation != nil || b.Translation != nil {
+		t.Errorf("linked to a draft: %v", err)
+	}
+	for want, posts := range map[string][]*Post{
+		"no post":       {post("b", "2026-08-03", it("nope"))},
+		"same language": {post("a", "2026-08-03", it("")), post("b", "2026-08-03", it("a"))},
+		"already":       {post("a", "2026-08-03"), post("b", "2026-08-03", it("a")), post("c", "2026-08-03", it("a"))},
+	} {
+		if err := linkTranslations(posts); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want error with %q, got %v", want, err)
+		}
+	}
+}

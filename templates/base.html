@@ -18,6 +18,8 @@
 <meta name="theme-color" content="#FAFAFC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14121F" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{{.Canonical}}">
+{{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
+{{end -}}
 <link rel="alternate" type="application/rss+xml" title="{{.Site.Name}}" href="/rss.xml">
 <meta property="og:title" content="{{.FullTitle}}">
 <meta property="og:description" content="{{.Description}}">

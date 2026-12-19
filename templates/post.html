@@ -8,6 +8,7 @@
         <p class="meta">{{.Post.Meta}}</p>
         {{template "tags" .Post.Tags}}
       </div>
+      {{with .Post.Translation}}<p class="post-translation"><a href="{{.URL}}" hreflang="{{.Lang}}" lang="{{.Lang}}">{{$t.Translation}}</a></p>{{end}}
     </header>
     {{with .TOC}}<details class="toc toc-inline">
       <summary class="meta">{{$t.Contents}}</summary>

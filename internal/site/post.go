@@ -32,6 +32,9 @@ type Post struct {
 	Modified string // RFC 3339 time of the last real edit in git, or ""
 	HTML     template.HTML
 	Headings []Heading
+
+	translationID string // front matter: ID of the same post in the other language
+	Translation   *Post  // set on both posts of a pair, or nil
 }
 
 func (p *Post) URL() string { return "/posts/" + p.ID + "/" }
@@ -74,7 +77,40 @@ func LoadPosts(dir string) ([]*Post, error) {
 		}
 		posts = append(posts, p)
 	}
-	return published(posts), errors.Join(errs...)
+	if err := errors.Join(errs...); err != nil { // a broken post would also look like a missing translation
+		return nil, err
+	}
+	if err := linkTranslations(posts); err != nil {
+		return nil, err
+	}
+	return published(posts), nil
+}
+
+// linkTranslations connects each pair of posts in both directions; only one of the two has to name the
+// other. A pair with a draft is left unlinked until both are published.
+func linkTranslations(posts []*Post) error {
+	byID := map[string]*Post{}
+	for _, p := range posts {
+		byID[p.ID] = p
+	}
+	for _, p := range posts {
+		if p.translationID == "" {
+			continue
+		}
+		q := byID[p.translationID]
+		switch {
+		case q == nil:
+			return fmt.Errorf("%s: translation: no post %q", p.ID, p.translationID)
+		case q.Lang == p.Lang:
+			return fmt.Errorf("%s: translation %s is in the same language", p.ID, q.ID)
+		case p.Draft || q.Draft:
+			continue
+		case p.Translation != nil && p.Translation != q || q.Translation != nil && q.Translation != p:
+			return fmt.Errorf("%s: translation: it or %s already has another one", p.ID, q.ID)
+		}
+		p.Translation, q.Translation = q, p
+	}
+	return nil
 }
 
 // ParsePost reads a post. The front matter is a small, strict subset of YAML: one `key: value` per line.
@@ -138,6 +174,8 @@ func (p *Post) set(key, raw string) (err error) {
 		p.Draft, err = boolean(key, raw)
 	case "featured":
 		p.Featured, err = boolean(key, raw)
+	case "translation":
+		p.translationID, err = scalar(raw)
 	case "tags":
 		p.Tags, err = list(raw)
 	default:

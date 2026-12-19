@@ -2,6 +2,7 @@
 title: "Google Tag Manager Server-Side: Panoramica Tecnica"
 date: 2024-09-06
 lang: it
+translation: server-side-tracking-overview
 description: "Panoramica tecnica di GTM Server-Side: architettura, vantaggi, costi di implementazione e considerazioni etiche sul tracciamento server-side."
 tags: [server-side, gtm]
 ---

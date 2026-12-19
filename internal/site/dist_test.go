@@ -589,3 +589,36 @@ func TestScriptsCannotSendOrStoreData(t *testing.T) {
 		}
 	}
 }
+
+// Search engines ignore hreflang unless both pages list each other and themselves.
+func TestTranslations(t *testing.T) {
+	pairs := map[string]string{ // English: Italian
+		"on-premise-sgtm-docker-implementation":     "tag-manager-server-side-on-premise-docker",
+		"server-side-tracking-overview":             "gtm-server-side-panoramica",
+		"what-happens-when-you-call-datalayer-push": "cosa-succede-quando-chiami-datalayer-push",
+	}
+	paired := map[string]bool{}
+	for en, it := range pairs {
+		paired[en], paired[it] = true, true
+		for slug, note := range map[string]string{
+			en: `<a href="/posts/` + it + `/" hreflang="it" lang="it">Versione italiana</a>`,
+			it: `<a href="/posts/` + en + `/" hreflang="en" lang="en">English version</a>`,
+		} {
+			contains(t, slug, read(t, "posts/"+slug+"/index.html"), note,
+				`<link rel="alternate" hreflang="en" href="https://paolobietolini.com/posts/`+en+`/">`,
+				`<link rel="alternate" hreflang="it" href="https://paolobietolini.com/posts/`+it+`/">`,
+				`<link rel="alternate" hreflang="x-default" href="https://paolobietolini.com/posts/`+en+`/">`)
+		}
+	}
+	for _, f := range []string{"privacy/index.html", "privacy/it/index.html"} {
+		contains(t, f, read(t, f),
+			`<link rel="alternate" hreflang="en" href="https://paolobietolini.com/privacy/">`,
+			`<link rel="alternate" hreflang="it" href="https://paolobietolini.com/privacy/it/">`,
+			`<link rel="alternate" hreflang="x-default" href="https://paolobietolini.com/privacy/">`)
+	}
+	for _, slug := range postSlugs(t) {
+		if !paired[slug] && strings.Contains(read(t, "posts/"+slug+"/index.html"), "hreflang") {
+			t.Errorf("%s: hreflang without a translation", slug)
+		}
+	}
+}

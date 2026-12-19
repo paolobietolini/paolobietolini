@@ -78,10 +78,11 @@ posts come from.`,
 	},
 }
 
-// labels are the UI strings on post pages; they follow the post's language.
-var labels = map[string]struct{ Contents, Previous, Next string }{
-	"en": {"Contents", "Previous post", "Next post"},
-	"it": {"Indice", "Articolo precedente", "Articolo successivo"},
+// labels are the UI strings on post pages; they follow the post's language, except Translation, which
+// is written in the language it links to.
+var labels = map[string]struct{ Contents, Previous, Next, Translation string }{
+	"en": {"Contents", "Previous post", "Next post", "Versione italiana"},
+	"it": {"Indice", "Articolo precedente", "Articolo successivo", "English version"},
 }
 
 // Robots listed by name in robots.txt.

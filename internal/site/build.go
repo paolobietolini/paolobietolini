@@ -28,10 +28,29 @@ type page struct {
 	Image       string
 	Wide        bool
 	JSONLD      template.JS
+	Alternates  []alternate // hreflang links: every language version, this page included
 	Data        any
 
 	Site Config
 	Year int
+}
+
+type alternate struct{ Lang, URL string }
+
+// alternates lists both versions of a page, given their paths. Other languages get the English one.
+func alternates(en, it string) []alternate {
+	return []alternate{{"en", origin + en}, {"it", origin + it}, {"x-default", origin + en}}
+}
+
+func postAlternates(p *Post) []alternate {
+	if p.Translation == nil {
+		return nil
+	}
+	en, it := p, p.Translation
+	if p.Lang == "it" {
+		en, it = it, en
+	}
+	return alternates(en.URL(), it.URL())
 }
 
 func (p page) Canonical() string { return origin + p.Path }
@@ -213,6 +232,8 @@ func (b *builder) writePages(posts []*Post, tags []*Tag) error {
 		return err
 	}
 
+	privacy := alternates("/privacy/", "/privacy/it/")
+
 	type job struct {
 		template string
 		page     page
@@ -229,9 +250,9 @@ func (b *builder) writePages(posts []*Post, tags []*Tag) error {
 			"CV":      cv,
 			"PDFName": fmt.Sprintf("%s_%d.pdf", strings.ReplaceAll(config.Name, " ", ""), time.Now().Year()),
 		}}},
-		{"privacy", page{Path: "/privacy/", Title: "Privacy",
+		{"privacy", page{Path: "/privacy/", Title: "Privacy", Alternates: privacy,
 			Description: "What data this site collects, why, and for how long."}},
-		{"privacy-it", page{Path: "/privacy/it/", Title: "Privacy", Lang: "it",
+		{"privacy-it", page{Path: "/privacy/it/", Title: "Privacy", Lang: "it", Alternates: privacy,
 			Description: "Quali dati raccoglie questo sito, perché e per quanto tempo."}},
 		{"404", page{Path: "/404/", Title: "Not found", Description: "This page does not exist."}},
 	}
@@ -247,7 +268,7 @@ func (b *builder) writePages(posts []*Post, tags []*Tag) error {
 		newer, older := adjacent(posts, p)
 		jobs = append(jobs, job{"post", page{
 			Path: p.URL(), Title: p.Title, Description: p.Description, Lang: p.Lang, Image: imageURL(p),
-			Wide: true, JSONLD: ld, Data: map[string]any{
+			Wide: true, JSONLD: ld, Alternates: postAlternates(p), Data: map[string]any{
 				"Post": p, "TOC": toc(p.Headings), "Newer": newer, "Older": older, "Labels": labels[p.Lang],
 			},
 		}})

@@ -2,6 +2,7 @@
 title: Cosa succede quando chiami dataLayer.push()
 date: 2026-12-16
 lang: it
+translation: what-happens-when-you-call-datalayer-push
 description: Quasi tutti descrivono il data layer come un oggetto JavaScript che contiene dati. È vero, ma non spiega come funziona. Ho costruito il mio, relayer, per capire perché un data layer ha bisogno di un event listener, in cosa lo stato è diverso dall'array e che fine fanno i dati inviati prima che la libreria sia caricata. Le risposte sono tre idee semplici (un array che fa da buffer, un push sostituito, listener che ricordano il passato).
 tags: [data-layer, javascript, tag-management]
 ---
