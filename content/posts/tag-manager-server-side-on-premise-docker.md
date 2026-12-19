@@ -473,13 +473,13 @@ In Docker Swarm, il load balancing interno è gestito automaticamente. In Kubern
 
 ## Oltre la Base: Same-Origin e Tag Gateway
 
-Questa implementazione self-hosted apre la strada a configurazioni più avanzate che approfondirò in articoli successivi.
+Questa implementazione self-hosted apre la strada a configurazioni più avanzate.
 
 **Same-Origin Implementation**: una volta che hai il controllo completo del tuo server GTM, puoi configurarlo per servire il contenitore dallo stesso dominio del tuo sito (es. `ecommerce.comm/gtm` invece di `sgtm.ecommerce.comm`). Questo approccio migliora significativamente la privacy e riduce i problemi con gli ad-blocker, ma non li elimina: la lista EasyPrivacy blocca anche il percorso `/g/collect?` di GA4 su qualsiasi dominio.
 
-**Google Tag Gateway**: con il server self-hosted puoi implementare il Tag Gateway, un layer aggiuntivo che semplifica la gestione delle destinazioni (Google Ads, GA4, Meta) e ottimizza l'invio dei dati. Particolarmente utile se gestisci multiple proprietà o hai bisogno di routing complessi dei dati.
+**Google Tag Gateway**: è un reverse proxy a livello di CDN che fa caricare i tag di Google dal tuo dominio, senza che tu debba gestire un server. Riguarda solo il traffico dei tag di Google (GA4, Google Ads, gtag.js), ma si configura in 5-10 minuti con Cloudflare o GCP. Per capire quando usare Tag Gateway, sGTM o entrambi, vedi [Google Tag Gateway vs Server-Side GTM](/posts/google-tag-gateway-vs-server-side-gtm/) (in inglese).
 
-Entrambe queste configurazioni meritano articoli dedicati, ma è importante sapere che il controllo totale sul server rende possibile implementarle senza limitazioni.
+Con il controllo totale sul server puoi adottare entrambi gli approcci, anche insieme.
 
 ## How-to
 
