@@ -554,3 +554,17 @@ func TestMediaUnder2MB(t *testing.T) {
 		return nil
 	})
 }
+
+// The privacy page promises that the relayer sends and stores nothing. TestRelayer checks what it does;
+// this checks that it could not, and needs no Chrome.
+func TestScriptsCannotSendOrStoreData(t *testing.T) {
+	banned := re(`\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB)\b|document\.cookie`)
+	for _, f := range distFiles(t, ".js") {
+		if f == "theme.js" { // remembers the chosen theme
+			continue
+		}
+		if m := banned.FindString(read(t, f)); m != "" {
+			t.Errorf("%s uses %s", f, m)
+		}
+	}
+}

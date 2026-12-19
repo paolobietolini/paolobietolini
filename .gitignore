@@ -1,5 +1,6 @@
 # build output
 /dist/
+/.dist-*
 
 # left over from the Astro version, safe to delete
 /node_modules/
