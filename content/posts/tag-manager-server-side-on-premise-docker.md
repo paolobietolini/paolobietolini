@@ -568,17 +568,20 @@ docker compose rm gtm_prod_v1
 
 **Opzione 2: Blue/Green deployment**
 
-Crea due file compose separati (`docker-compose.blue.yml` e `docker-compose.green.yml`) e alterna tra loro:
+Crea due file compose separati per il server di tagging (`docker-compose.blue.yml` e `docker-compose.green.yml`), ognuno con il proprio nome del container e la propria porta, e alterna tra loro:
 
 ```bash
 # Deploy green
-docker compose -f docker-compose.green.yml up -d
+docker compose -p sgtm-green -f docker-compose.green.yml up -d
 
 # Testa e switcha traffico in Caddy
 
 # Ferma blue
-docker compose -f docker-compose.blue.yml down
+docker compose -p sgtm-blue -f docker-compose.blue.yml down
 ```
+
+> 💡
+> Il [nome del progetto](https://docs.docker.com/compose/how-tos/project-name/) (`-p`) tiene separati i due file, quindi avvia anche blue con `-p sgtm-blue`. Senza, Compose usa per entrambi il nome della cartella: green sostituirebbe blue, e fermando blue elimineresti green.
 
 ---
 
