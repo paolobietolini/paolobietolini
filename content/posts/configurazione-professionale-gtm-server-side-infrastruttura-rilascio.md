@@ -6,7 +6,7 @@ lang: it
 date: 2026-12-19
 tags: [sgtm-handbook, server-side]
 ---
-La prima esperienza di raccolta dati professionale che abbia mai avuto è stata in Dyson. Appena entrato nel team ho capito subito che lì si lavorava in modo diverso da quello a cui ero abituato: c’erano molte best practice prese in prestito dalla cultura del software engineering. Revisioni dei colleghi prima dei rilasci, nessuna dipendenza esterna, ogni script scritto in internamente per avere il controllo totale su cosa pubblicavamo (una pratica che mi sono portato in Aldi: non uso praticamente estensioni di alcun tipo). E poi rilasci graduali, niente rilasci di venerdì e un freeze dal Black Friday [all’otto di gennaio](https://www.youtube.com/watch?v=s6gb3ywEmYQ).
+La prima esperienza di raccolta dati professionale che abbia mai avuto è stata in Dyson. Appena entrato nel team ho capito subito che lì si lavorava in modo diverso da quello a cui ero abituato: c’erano molte best practice prese in prestito dalla cultura del software engineering. Revisioni dei colleghi prima dei rilasci, nessuna dipendenza esterna, ogni script scritto internamente per avere il controllo totale su cosa pubblicavamo (una pratica che mi sono portato in Aldi: non uso praticamente estensioni di alcun tipo). E poi rilasci graduali, niente rilasci di venerdì e un freeze dal Black Friday [all’otto di gennaio](https://www.youtube.com/watch?v=s6gb3ywEmYQ).
 
 Essendo già su Google Cloud, avemmo la fortuna di essere tra i primi a usare il server side tagging, presentato l’anno prima del mio arrivo. Avevamo un’istanza su App Engine, gestita quasi interamente dal team.
 
@@ -43,7 +43,7 @@ Riproducibile significa poter ricreare l’infrastruttura da zero partendo da un
 
 ### Revisionabile
 
-Revisionabile significa prima di tutto ragionare in termini di repo e branching come nel software. In Dyson usavamo GTM 360 e chi faceva una modifica creava il proprio branch. In GTM si chiamano workspace, e ognuno apriva il suo con il numero del proprio ticket. Andrebbe fatto sempre, anche da chi opera in solitaria o ha necessità di tagging ridotte rispetto ad una multinazionale.
+Revisionabile significa prima di tutto ragionare in termini di repo e branching come nel software. In Dyson usavamo GTM 360 e chi faceva una modifica creava il proprio branch. In GTM si chiamano workspace, e ognuno apriva il suo con il numero del proprio ticket. Andrebbe fatto sempre, anche da chi opera in solitaria o ha necessità di tagging ridotte rispetto a una multinazionale.
 
 L’ideale sarebbe versionare in Git il JSON del container. È più difficile; ne parlo più avanti. La parte semplice è usare bene i workspace e scrivere un commento chiaro a ogni pubblicazione. Su GTM standard i workspace sono al massimo tre, quindi il lavoro va diviso: né un workspace dove faccio tutto, né tutto sul default. Ogni workspace dovrebbe permettere di tornare indietro su una modifica, se scopriamo che non funziona.
 
@@ -68,13 +68,13 @@ Server side non significa Stape o un altro vendor, e nemmeno Cloud Run. Quelli s
 
 Chi sceglie un servizio hostato cambia chi gestisce questi pezzi, non i pezzi stessi.
 
-Ogni scelta ha pro e contro. Un provider come Stape o Taggrs semplifica la manutenzione perché è gestito. Su Cloud Run la gestisco io; con Docker sul mio server ancora di più, perché sono più vicino al metallo. Ho raccontato quest’ultimo caso in un [articolo dedicato](https://paolobietolini.com/posts/on-premise-sgtm-docker-implementation/).
+Ogni scelta ha pro e contro. Un provider come Stape o Taggrs semplifica la manutenzione perché è gestito. Su Cloud Run la gestisco io; con Docker sul mio server ancora di più, perché sono più vicino al metallo. Ho raccontato quest’ultimo caso in un [articolo dedicato](/posts/on-premise-sgtm-docker-implementation/).
 
 Dipende da quanto controllo voglio e dal business. Una banca potrebbe volere tutto on-premise, un e-commerce può permettersi un servizio gestito. I servizi gestiti offrono dashboard e impostazioni pronte, che possono essere su misura per noi oppure no: va deciso quando si sceglie. Quattro cose però restano nostre in ogni caso: il container, i test, il contratto sul dato e la governance. L’infrastruttura si può delegare, la responsabilità no.
 
 Il server side quindi non è solo un modo per far arrivare i dati alle piattaforme di marketing. È un pezzo di software di cui va deciso il ruolo.
 
-<img src="/images/blog/2026/sgtm-professionale-diagramma-it.png">
+<img src="/images/blog/2026/sgtm-professionale-diagramma-it.png" alt="Diagramma: il tagging server tra sito e vendor, con client, contratto e tag; sotto, repository e CI, osservabilità e warehouse">
 
 Qualche numero aiuta a fissare le idee. Su Cloud Run Google indica due istanze minime e dieci massime, ciascuna con 1 vCPU e 512 MiB, per un carico tra 35 e 350 richieste al secondo a seconda dei tag ([guida](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual)). Google stima circa 45 dollari al mese per istanza con CPU sempre allocata ([costi](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#cloud_run_cost)): con due istanze sono circa 90, load balancer escluso. Il limite di una vCPU per istanza vale ovunque: per reggere più traffico si aggiungono istanze, non CPU.
 

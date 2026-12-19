@@ -74,7 +74,7 @@ It depends on how much control I want and on the business. A bank might want eve
 
 So server-side is not just a way to get data to marketing platforms. It is a piece of software whose role has to be decided.
 
-<img src="/images/blog/2026/sgtm-professional-diagram-en.png">
+<img src="/images/blog/2026/sgtm-professional-diagram-en.png" alt="Diagram: the tagging server between site and vendors, with client, contract and tags; below, repository and CI, observability and warehouse">
 
 A few numbers help. On Cloud Run, Google suggests a minimum of two instances and a maximum of ten, each with 1 vCPU and 512 MiB, for a load between 35 and 350 requests per second depending on the tags ([guide](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual)). Google estimates about 45 dollars a month per instance with CPU always allocated ([costs](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#cloud_run_cost)): with two instances that is about 90, load balancer excluded. The one-vCPU limit per instance applies everywhere: to handle more traffic you add instances, not CPUs.
 
@@ -97,7 +97,7 @@ One detail struck me: on some points, Google Cloud’s general documentation rec
 
 An honest warning: in the Cloud Run examples the config string is a plain environment variable, and with Terraform it also ends up in the state. For sensitive values Google recommends Secret Manager; the [spec](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md#container_config) explains how to use it, but I have not tested it yet.
 
-The tool you write your infrastructure with is also part of the chain you have to govern: in December 2026 HashiCorp suspended Terraform’s cloud service for a few days after finding unauthorized access to the service itself, four days after an attack on its CI systems ([bulletin](https://discuss.hashicorp.com/t/78844)). Here too it pays to pin versions: the [Terraform example](https://github.com/paolobietolini/sgtm-handbook/tree/main/deploy/terraform-cloudrun) does it for the provider and keeps the lock file in the repository. I cover this in part 3.
+The tool you write your infrastructure with is also part of the chain you have to govern: in December 2026 HashiCorp suspended Terraform’s cloud service for a few days after finding unauthorised access to the service itself, four days after an attack on its CI systems ([bulletin](https://discuss.hashicorp.com/t/78844)). Here too it pays to pin versions: the [Terraform example](https://github.com/paolobietolini/sgtm-handbook/tree/main/deploy/terraform-cloudrun) does it for the provider and keeps the lock file in the repository. I cover this in part 3.
 
 ## The container as code
 
