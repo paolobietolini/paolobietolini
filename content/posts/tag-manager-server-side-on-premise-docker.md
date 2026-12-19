@@ -590,6 +590,16 @@ docker compose -p sgtm-blue -f docker-compose.blue.yml down
 
 ### Manutenzione Ordinaria
 
+#### Riavvio periodico
+
+Google [chiede di riavviare periodicamente i server](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2), in modo che eseguano il codice più recente per il tagging lato server. In caso contrario, le nuove funzionalità potrebbero non funzionare. Google non indica ogni quanto farlo. Scegli un momento tranquillo, perché il riavvio interrompe brevemente il servizio:
+
+```bash
+docker compose restart
+```
+
+Questo comando non scarica una nuova immagine Docker. Lo fa un [aggiornamento](#aggiornamenti), che riavvia anche i server.
+
 #### Pulizia immagini Docker
 
 Docker accumula immagini vecchie nel tempo. Per pulire quelle inutilizzate:

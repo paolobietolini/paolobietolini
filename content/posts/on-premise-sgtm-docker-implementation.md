@@ -591,6 +591,16 @@ docker compose -p sgtm-blue -f docker-compose.blue.yml down
 
 ### Regular Maintenance
 
+#### Periodic Restart
+
+Google [asks you to restart the servers periodically](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide#best_practices_2), so that they run the latest server-side tagging code. Otherwise, new features may not work. Google doesn't say how often. Choose a quiet time, because the restart briefly interrupts the service:
+
+```bash
+docker compose restart
+```
+
+This command doesn't download a new Docker image. An [update](#updates) does, and it restarts the servers too.
+
 #### Docker Image Cleanup
 
 Docker accumulates old images over time. To clean unused ones:
