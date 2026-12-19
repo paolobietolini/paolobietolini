@@ -1,7 +1,7 @@
 ---
 title: Configurazione professionale di GTM server side (1/3): infrastruttura e rilascio
 description: Il tagging server è un'applicazione: come renderlo riproducibile e revisionabile, ovunque giri. Prima parte di una serie, con repository di esempio.
-# translation: running-server-side-gtm-in-production-infrastructure-releases
+translation: running-server-side-gtm-in-production-infrastructure-releases
 lang: it
 date: 2026-12-19
 tags: [sgtm-handbook, server-side]
