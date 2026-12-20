@@ -593,10 +593,11 @@ func TestScriptsCannotSendOrStoreData(t *testing.T) {
 // Search engines ignore hreflang unless both pages list each other and themselves.
 func TestTranslations(t *testing.T) {
 	pairs := map[string]string{ // English: Italian
-		"on-premise-sgtm-docker-implementation":                         "tag-manager-server-side-on-premise-docker",
-		"running-server-side-gtm-in-production-infrastructure-releases": "configurazione-professionale-gtm-server-side-infrastruttura-rilascio",
-		"server-side-tracking-overview":                                 "gtm-server-side-panoramica",
-		"what-happens-when-you-call-datalayer-push":                     "cosa-succede-quando-chiami-datalayer-push",
+		"on-premise-sgtm-docker-implementation":                               "tag-manager-server-side-on-premise-docker",
+		"running-server-side-gtm-in-production-infrastructure-releases":       "configurazione-professionale-gtm-server-side-infrastruttura-rilascio",
+		"running-server-side-gtm-in-production-testing-updates-observability": "configurazione-professionale-gtm-server-side-test-aggiornamenti-osservabilita",
+		"server-side-tracking-overview":                                       "gtm-server-side-panoramica",
+		"what-happens-when-you-call-datalayer-push":                           "cosa-succede-quando-chiami-datalayer-push",
 	}
 	paired := map[string]bool{}
 	for en, it := range pairs {
