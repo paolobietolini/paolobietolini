@@ -1,131 +1,138 @@
 ---
-title: Configurazione professionale di GTM server side (1/3): infrastruttura e rilascio
-description: Il tagging server è un'applicazione: come renderlo riproducibile e revisionabile, ovunque giri. Prima parte di una serie, con repository di esempio.
+title: Configurazione professionale di GTM server-side (1/3) – Infrastruttura e gestione dei rilasci
+description: Come ricreare un tagging server e risalire a una modifica del container sei mesi dopo averla pubblicata. Con esempi per Docker e Cloud Run.
 translation: running-server-side-gtm-in-production-infrastructure-releases
 lang: it
 date: 2026-12-19
 tags: [sgtm-handbook, server-side]
 ---
-La prima esperienza di raccolta dati professionale che abbia mai avuto è stata in Dyson. Appena entrato nel team ho capito subito che lì si lavorava in modo diverso da quello a cui ero abituato: c’erano molte best practice prese in prestito dalla cultura del software engineering. Revisioni dei colleghi prima dei rilasci, nessuna dipendenza esterna, ogni script scritto internamente per avere il controllo totale su cosa pubblicavamo (una pratica che mi sono portato in Aldi: non uso praticamente estensioni di alcun tipo). E poi rilasci graduali, niente rilasci di venerdì e un freeze dal Black Friday [all’otto di gennaio](https://www.youtube.com/watch?v=s6gb3ywEmYQ).
 
-Essendo già su Google Cloud, avemmo la fortuna di essere tra i primi a usare il server side tagging, presentato l’anno prima del mio arrivo. Avevamo un’istanza su App Engine, gestita quasi interamente dal team.
+In Dyson non si pubblicava di venerdì. A dire il vero, dal Black Friday [all’otto di gennaio](https://www.youtube.com/watch?v=s6gb3ywEmYQ) non si pubblicava proprio.
 
-Il server side ha portato un cambio radicale nel modo di fare tagging, perché sposta la raccolta su un server. Le logiche cambiano: si passa da un approccio frontend a uno backend, e quello che conta sono le richieste e le risposte HTTP, non l’interazione con il browser.
+È lì che ho imparato a lavorare sulla raccolta dati come si lavora sul software. Prima di ogni rilascio un collega rivedeva le modifiche, i rilasci erano graduali e ci scrivevamo tutti gli script in casa, per sapere esattamente cosa stavamo mettendo sul sito. Quest’ultima abitudine me la sono portata in Aldi, dove praticamente non uso estensioni.
 
-Eppure, per quanto l’approccio fosse completamente diverso, il nostro processo rimase identico. Continuavamo a usare sGTM come un’estensione del client side. Avevamo un’observability rudimentale e soprattutto lato browser: di fatto sGTM era un proxy, e la vera potenza del server side non veniva sfruttata.
+Eravamo già su Google Cloud e abbiamo avuto la fortuna di essere tra i primi a usare il server-side tagging, che Google aveva presentato l’anno prima del mio arrivo. Avevamo un’istanza su App Engine e la gestivamo quasi interamente noi.
 
-## Proxy o applicazione?
+La cosa curiosa, ripensandoci, è che il nostro modo di lavorare era rimasto pressoché identico. Avevamo spostato parte della raccolta dati su un server e continuavamo a guardare quasi tutto dal browser.
 
-Che cosa intendo per proxy? Il server container è un’applicazione JavaScript su Node.js, dentro un’immagine Docker, che raccoglie e smista i dati che riceve, per esempio dal browser ([Google](https://developers.google.com/tag-platform/learn/sst-fundamentals/2-what-is-sst)). Può essere trasparente, cioè fare solo da passacarte, oppure essere un punto dell’infrastruttura che lavora sui dati prima che arrivino a destinazione. È un ponte tra il browser e i server che ricevono i dati.
+## Fin dove si vede dal browser?
 
-E se è un’applicazione, qualcuno la deve far funzionare e mantenere. Non si tratta solo di creare i tag corretti, ma di fare in modo che l’applicazione si integri *correttamente* con il resto dello stack. Quasi tutte le guide su sGTM si fermano al setup; poche spiegano come si vive con un tagging server per anni.
+Mettiamo che il marketing mi chieda di mandare a Meta le iscrizioni alla newsletter che già traccio su GA4. Apro il sito, mi iscrivo e nella scheda Network del browser vedo partire una richiesta verso `analytics.example.com`. Il server mi risponde con un bel `200`.
 
-Ho scritto “correttamente”: ovvero? Corretto significa coerente con quello che serve al business, funzionante e mantenuto. sGTM è un pezzo di ingegneria dentro un’infrastruttura più grande, non solo uno strumento per aggirare gli ad blocker. Anche perché gli ad blocker lo conoscono già: la lista [EasyPrivacy](https://github.com/easylist/easylist/blob/master/easyprivacy/easyprivacy_general.txt) ha una sezione dedicata al server side GTM e blocca qualsiasi indirizzo del tipo `sgtm.example.com`. In questa serie di tre articoli, che diventeranno i capitoli di un handbook, voglio mostrare come usarlo in modo professionale. Gli esempi sono nel repository [sgtm-handbook](https://github.com/paolobietolini/sgtm-handbook). Tutti gli articoli della serie sono sotto il tag [#sgtm-handbook](/tags/sgtm-handbook/).
+Quante richieste ha mandato a Meta?
 
-## Cosa intendo per professionale
+Dal browser, a quel punto, potrei stare a guardare fino a domani. La richiesta a Meta la fa un’altra applicazione, che gira su un’altra macchina.
 
-Per me un setup è professionale se risponde sì a sei domande:
+In Dyson usavamo sGTM soprattutto come proxy. Il tagging server faceva più o meno da passacarte. Ma anche per fare il passacarte qualcuno deve tenerlo in piedi, aggiornarlo e accorgersi se smette di consegnare la posta.
 
-1. **Riproducibile:** posso ricreare tutto da zero partendo da un repository?
-2. **Revisionabile:** ogni modifica passa da una review e lascia traccia?
-3. **Testato:** ci sono test prima e dopo la pubblicazione, oltre alla preview cliccata a mano?
-4. **Osservabile:** me ne accorgo io quando si rompe, prima che me lo dica qualcun altro?
-5. **Mantenuto:** so quale versione del server gira e quando l’ho aggiornata?
-6. **Contrattuale:** i dati in uscita rispettano lo schema, il consenso e la deduplicazione?
+È la parte che mi interessa raccontare in questa serie. Come si installa un tagging server è [ben documentato](https://developers.google.com/tag-platform/learn/sst-fundamentals/2-what-is-sst). Come ci si convive per i cinque anni successivi un po’ meno.
 
-Questo articolo parla delle prime due. Test, osservabilità e aggiornamenti sono la parte 2; contratto sul dato e governance la parte 3.
+## Sei domande che mi farei oggi
 
-Una premessa: non serve tutto a tutti. Un piccolo e-commerce non ha bisogno di quello che serve a una multinazionale. Nella parte 3 proverò a dividere tutto in livelli di maturità.
+1. **Infrastruttura.** Se domani dovessi ricreare il servizio da zero, cosa mi servirebbe oltre al repository?
+2. **Rilasci.** Prima di pubblicare, qualcuno rivede le modifiche? Fra sei mesi saprò ancora perché le abbiamo fatte?
+3. **Test.** Cosa verifico prima e dopo la pubblicazione? Quali controlli posso ripetere in automatico?
+4. **Osservabilità.** Se le iscrizioni smettono di arrivare a Meta, me ne accorgo prima che mi chiami il marketing?
+5. **Aggiornamenti.** Quale versione del tagging server sto usando? Quando l’ho aggiornata l’ultima volta?
+6. **Contratto sul dato.** Quali dati posso inviare, in che formato e con quale consenso? Come evito di contare due volte la stessa iscrizione?
 
-### Riproducibile
+Qui mi occupo delle prime due. Nella seconda parte riprendo le tre successive e nella terza arrivo al contratto sul dato, a chi può fare cosa e a quanto di tutto questo abbia senso implementare in team di dimensioni diverse.
 
-Riproducibile significa poter ricreare l’infrastruttura da zero partendo da un repository. Se un servizio si rompe, o ne serve un altro uguale, rilancio lo stesso codice invece di ricordarmi quali pulsanti ho premuto. Più avanti mostro come, in “L’infrastruttura come codice”.
+Gli esempi sono nel repository [sgtm-handbook](https://github.com/paolobietolini/sgtm-handbook). Li ho pensati come materiale per un handbook che raccoglierà i tre articoli.
 
-### Revisionabile
+## Cosa metto in un workspace?
 
-Revisionabile significa prima di tutto ragionare in termini di repo e branching come nel software. In Dyson usavamo GTM 360 e chi faceva una modifica creava il proprio branch. In GTM si chiamano workspace, e ognuno apriva il suo con il numero del proprio ticket. Andrebbe fatto sempre, anche da chi opera in solitaria o ha necessità di tagging ridotte rispetto a una multinazionale.
+Parto dalla seconda domanda, perché per mettere un po’ d’ordine nei rilasci mi basta quello che ho già in GTM.
 
-L’ideale sarebbe versionare in Git il JSON del container. È più difficile; ne parlo più avanti. La parte semplice è usare bene i workspace e scrivere un commento chiaro a ogni pubblicazione. Su GTM standard i workspace sono al massimo tre, quindi il lavoro va diviso: né un workspace dove faccio tutto, né tutto sul default. Ogni workspace dovrebbe permettere di tornare indietro su una modifica, se scopriamo che non funziona.
+In Dyson usavamo GTM 360. Chi prendeva in carico un ticket apriva un workspace e gli dava il numero del ticket. Per la nostra newsletter diciamo che è `TRK-142`.
 
-Anche un team piccolo, che non usa Git, dovrebbe almeno usare i workspace e scrivere bene il messaggio di pubblicazione, perché è lì che ci si perde. Professionale significa anche questo: fra sei mesi scopriamo che qualcosa si è rotto e dobbiamo capire quando è stato cambiato. Richiede tempo, ma oggi LLM, MCP e API possono velocizzare parecchio il lavoro.
+Fin qui tutto molto semplice. Poi apro il container, mi accorgo che nel trigger che uso per il form c’è una condizione che potrei scrivere meglio e, già che ci sono, la sistemo. Lo stesso trigger lo usano altri quattro tag.
 
-Ogni modifica, che stia in un workspace o in un branch Git, prima di arrivare in produzione passa da una review. Può farla un collega, un LLM o anche io stesso, ma prima del rilascio devo scrivere i casi di test, anche su un documento a parte: cosa voglio ottenere, quali casi limite affronto, quali scelte ho fatto.
+Ora come faccio a pubblicare solo la newsletter?
 
-Un esempio. Per le conversioni avanzate di Google Ads dovevo raccogliere il numero di telefono, ma il form non prevedeva il prefisso internazionale. Ho creato una lookup table che dal prefisso del numero ricavava quello internazionale, e ho scelto di non includere tutti i paesi del mondo: solo quelli da cui arrivavano i clienti di quell’e-commerce. Era una scelta di design, l’ho coperta nel QA e l’ho comunicata al cliente. La review serve anche a questo: verificare che le scelte di design siano coerenti con quello che ci aspettiamo.
+È per questo che cerco di tenere nello stesso workspace le modifiche che voglio pubblicare insieme e che, all’occorrenza, vorrei poter togliere insieme. Anche se lavoro da solo. Su [GTM standard](https://support.google.com/tagmanager/answer/7059647) ho a disposizione il workspace di default e altri due. Se sono entrambi occupati, quella piccola pulizia può tranquillamente aspettare.
 
-Revisionabile significa anche lavorare in blocchi logici. Se devo tracciare un form e scopro che servono tante sottocategorie, divido il lavoro in più parti e le pubblico una alla volta, perché ognuna potrebbe rompere qualcosa. Apro un branch ogni volta che una modifica può rompere qualcos’altro, così fra sei mesi so dove guardare. La parola giusta è *atomico*, come una transazione in un database: un cambiamento chiuso in se stesso e riproducibile.
+Prima ancora di creare il tag mi scrivo come farò a sapere se funziona. Per `TRK-142` mi bastano tre righe.
 
-## Dove gira non conta
+| Cosa faccio | Cosa mi aspetto |
+| --- | --- |
+| Invio il form e il sito conferma l’iscrizione | Un solo invio a Meta. GA4 continua a ricevere l’evento come prima. |
+| Invio il form con un indirizzo non valido | Nessun evento di iscrizione. |
+| Ricarico la pagina di conferma | Nessun nuovo invio. |
 
-Server side non significa Stape o un altro vendor, e nemmeno Cloud Run. Quelli sono modi di ospitare l’applicazione, che resta sempre la stessa. Ovunque giri, i pezzi sono gli stessi:&#32;
+Queste tre righe mi servono già durante la review. Se nel workspace trovo un trigger sul clic del pulsante *Iscriviti*, posso fermarmi lì. Anche nel secondo caso ho cliccato sul pulsante.
 
-- l’immagine Docker di Google
-- due servizi (uno che riceve il traffico e uno per la preview)
-- la stringa di configurazione del container
-- l’indirizzo del preview server
-- TLS su un dominio proprio&#32;
-- un health check
+A volte la cosa più utile da rivedere è una decisione che dal codice si capisce a fatica. Per le conversioni avanzate di Google Ads mi era capitato di dover raccogliere un numero di telefono da un form che non chiedeva il prefisso internazionale. Avevo creato una lookup table per ricavarlo dalle prime cifre del numero e avevo incluso solo i paesi da cui arrivavano i clienti di quell’e-commerce.
 
-Chi sceglie un servizio hostato cambia chi gestisce questi pezzi, non i pezzi stessi.
+Guardando la tabella, come fa un collega a sapere se ho lasciato fuori un paese di proposito o me lo sono semplicemente dimenticato? In quel caso avevo documentato la scelta, l’avevo coperta nei test e ne avevo parlato con il cliente.
 
-Ogni scelta ha pro e contro. Un provider come Stape o Taggrs semplifica la manutenzione perché è gestito. Su Cloud Run la gestisco io; con Docker sul mio server ancora di più, perché sono più vicino al metallo. Ho raccontato quest’ultimo caso in un [articolo dedicato](/posts/on-premise-sgtm-docker-implementation/).
+## Chi si occupa del tagging server?
 
-Dipende da quanto controllo voglio e dal business. Una banca potrebbe volere tutto on-premise, un e-commerce può permettersi un servizio gestito. I servizi gestiti offrono dashboard e impostazioni pronte, che possono essere su misura per noi oppure no: va deciso quando si sceglie. Quattro cose però restano nostre in ogni caso: il container, i test, il contratto sul dato e la governance. L’infrastruttura si può delegare, la responsabilità no.
+Torniamo alla prima domanda. Se domani devo ricreare il servizio, per prima cosa devo capire quanto ne gestisco io.
 
-Il server side quindi non è solo un modo per far arrivare i dati alle piattaforme di marketing. È un pezzo di software di cui va deciso il ruolo.
+Con un provider come Stape o TAGGRS chiederei chi aggiorna l’immagine, quali log posso consultare e cosa devo riconfigurare se cambio fornitore. Su Cloud Run scelgo io quale immagine distribuire e quante istanze tenere attive. Se uso [Docker su un mio server](/posts/tag-manager-server-side-on-premise-docker/), mi occupo anche della macchina su cui gira Docker.
 
-<img src="/images/blog/2026/sgtm-professionale-diagramma-it.png" alt="Diagramma: il tagging server tra sito e vendor, con client, contratto e tag; sotto, repository e CI, osservabilità e warehouse">
+In tutti e tre i casi il provider difficilmente si accorgerà che il mio trigger conta come iscritto anche chi ha sbagliato a scrivere l’indirizzo email. Quella parte continua a toccare a me.
 
-Qualche numero aiuta a fissare le idee. Su Cloud Run Google indica due istanze minime e dieci massime, ciascuna con 1 vCPU e 512 MiB, per un carico tra 35 e 350 richieste al secondo a seconda dei tag ([guida](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual)). Google stima circa 45 dollari al mese per istanza con CPU sempre allocata ([costi](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#cloud_run_cost)): con due istanze sono circa 90, load balancer escluso. Il limite di una vCPU per istanza vale ovunque: per reggere più traffico si aggiungono istanze, non CPU.
+<img src="/images/blog/2026/sgtm-professionale-diagramma-it.png" alt="Il tagging server riceve gli eventi del sito e li distribuisce alle destinazioni. Sotto il flusso degli eventi sono indicati repository, test, monitoraggio e archivio dati.">
 
-C’è anche una trappola concreta: il provisioning automatico da Tag Manager crea tutto nella regione `us-central1`, negli Stati Uniti ([corso Google](https://developers.google.com/tag-platform/learn/sst-fundamentals/7-planning-infrastructure)). Per un sito europeo significa latenza in più e dati elaborati oltreoceano, quindi è il primo default da non accettare.
+Negli esempi del repository uso l’immagine Docker di Google per avviare due servizi. Il *tagging server* riceve il traffico del sito. Il *preview server* mi permette di vedere cosa succede nel container mentre ci lavoro. Usano la stessa versione dell’immagine e la stessa stringa di configurazione del container, `CONTAINER_CONFIG`.
+
+Il tagging server deve sapere a quale indirizzo raggiungere il preview server. Mi servono poi un dominio per la raccolta, HTTPS e un controllo periodico su `/healthy` per verificare che il servizio risponda.
+
+### Quanto mi costa su Cloud Run?
+
+Nella [guida di Google](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual) la configurazione di partenza per il tagging server va da 2 a 10 istanze, ciascuna con 1 vCPU e 512 MiB di memoria. Google stima che regga fra 35 e 350 richieste al secondo, a seconda di quanti tag eseguo e di cosa fanno.
+
+Con la CPU sempre allocata, la [stima](https://developers.google.com/tag-platform/tag-manager/server-side/cloud-run-setup-guide?provisioning=manual#cloud_run_cost) è di circa 45 dollari al mese per istanza. Siamo già a 90 dollari per le due istanze minime, prima di aggiungere il load balancer e il resto. Per reggere più traffico Google consiglia di aumentare il numero di istanze e di lasciare una sola vCPU per istanza.
+
+C’è un’impostazione che guarderei ancora prima del prezzo. Se lascio fare tutto a Tag Manager, il servizio viene creato in [`us-central1`](https://developers.google.com/tag-platform/learn/sst-fundamentals/7-planning-infrastructure), negli Stati Uniti. Se quasi tutto il traffico del sito viene dall’Europa, vale la pena scegliere la regione prima di cominciare. Cambiarla dopo significa creare un altro servizio.
 
 ## L’infrastruttura come codice
 
-Se il tagging server è un’applicazione, la sua infrastruttura dovrebbe stare in un repository come quella di qualsiasi altro servizio. Square, per esempio, gestisce sviluppo, staging e produzione con un’unica configurazione Terraform: meno errori umani e una storia delle modifiche in git ([Square](https://developer.squareup.com/blog/deploying-server-side-google-tag-manager-on-cloud-run/)).
+Proviamo a rifare questa configurazione fra sei mesi. Quante delle impostazioni che ho appena elencato mi ricorderò di cambiare rispetto ai valori di default?
 
-Nel repository della serie ci sono tre esempi che fanno esattamente le stesse cose: Docker Compose per un server proprio, Terraform e uno script gcloud per Cloud Run. Tutti e tre seguono una [specifica](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md) comune, in cui ogni requisito rimanda alla documentazione di Google da cui viene. Li ho provati davvero, e il README dice cosa è stato testato e cosa no.
+Nel repository ho preparato [tre modi per ricreare il servizio](https://github.com/paolobietolini/sgtm-handbook#side-by-side). Per capire cosa succede su Cloud Run partirei dallo script `gcloud`, dove ogni passaggio è un comando. Per un’infrastruttura che devo mantenere userei [Terraform](https://github.com/paolobietolini/sgtm-handbook/tree/main/deploy/terraform-cloudrun). Per un server mio c’è Docker Compose.
 
-Alcune scelte valgono per qualsiasi implementazione:
+[Square](https://developer.squareup.com/blog/deploying-server-side-google-tag-manager-on-cloud-run/) fa una cosa interessante con Terraform. Usa un’unica configurazione per sviluppo, staging e produzione e scrive nel codice le differenze fra i tre ambienti. Se voglio capire perché in produzione ho più memoria, so dove cercare e posso risalire alla modifica in Git.
 
-- **Versione fissata.** Le guide di Google usano il tag `stable`, che cambia versione senza chiedertelo. Negli esempi la versione è scritta in chiaro: un aggiornamento diventa una modifica che fai, rivedi e puoi annullare. Come tenerla aggiornata è un tema della parte 2.
-- **Regione scelta, mai di default.** Vale il discorso di `us-central1`.
-- **Preview separata.** Il preview server ha un proprio indirizzo e non va mai oltre una istanza, altrimenti la preview si rompe. Con un load balancer o una CDN davanti, il timeout deve superare i 20 secondi.
-- **Ambienti.** Nel server container non trovi la voce Ambienti del container web: ci sono la produzione e la preview, e la stringa di configurazione è sempre la stessa.
+Nei miei esempi ho raccolto in una [specifica comune](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md) i requisiti e il link alla documentazione da cui viene ciascuno. Un paio di dettagli sono facili da perdere.
 
-Un dettaglio che mi ha colpito: su alcuni punti la documentazione generale di Google Cloud consiglia cose diverse dalla guida di sGTM, per esempio su chi può raggiungere il servizio quando c’è un load balancer davanti. Nella specifica c’è [una tabella](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md#where-googles-docs-disagree) che li mette a confronto. È il tipo di cosa che scopri solo quando tratti sGTM come un servizio e non come un plugin.
+- **La versione dell’immagine.** Con `stable` potrei rifare il deploy domani e ritrovarmi una versione diversa da quella che ho provato oggi. Negli esempi ho scritto la versione per esteso. Ho fatto lo stesso con il provider Terraform e ho incluso il lock file.
+- **La preview.** Il preview server ha un indirizzo proprio e al massimo un’istanza. Se ne partono due la preview si rompe. Se davanti c’è un load balancer o una CDN, [il timeout deve superare i 20 secondi](https://developers.google.com/tag-platform/tag-manager/server-side/manual-setup-guide).
 
-Un’avvertenza onesta: negli esempi su Cloud Run la stringa di configurazione è una variabile d’ambiente in chiaro, e con Terraform finisce anche nello state. Per i valori sensibili Google consiglia Secret Manager; nella [specifica](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md#container_config) spiego come usarlo, ma non l’ho ancora provato.
+Una cosa che **non** troverete in Git è il valore di `CONTAINER_CONFIG`. Contiene un token e va tenuto fuori dal repository. Negli esempi Cloud Run chi può leggere la configurazione del servizio può leggere anche la variabile. Con Terraform finisce inoltre nello state. Nella [specifica](https://github.com/paolobietolini/sgtm-handbook/blob/main/SPEC.md#container_config) spiego come userei Secret Manager. Quella parte devo ancora provarla.
 
-Anche lo strumento con cui scrivi l’infrastruttura fa parte della catena da governare: a dicembre 2026 HashiCorp ha sospeso per qualche giorno il servizio cloud di Terraform dopo aver trovato un accesso non autorizzato al servizio stesso, quattro giorni dopo un attacco ai suoi sistemi di CI ([bollettino](https://discuss.hashicorp.com/t/78844)). Anche qui conviene fissare le versioni: l’[esempio Terraform](https://github.com/paolobietolini/sgtm-handbook/tree/main/deploy/terraform-cloudrun) lo fa per il provider e tiene il lock file nel repository. Ne parlo nella parte 3.
+Ho fatto girare i tre esempi, nessuno con traffico reale. Nel [README](https://github.com/paolobietolini/sgtm-handbook#tested-on) ho scritto esattamente cosa ho verificato per ciascuno. Per esempio, con Terraform ho verificato che entrambi i servizi rispondessero su HTTPS, ma non ho provato la modalità Preview. La differenza fra le due verifiche ci tornerà utile nella seconda parte.
 
-## Il container come codice
+## Cosa ci guadagno a mettere anche il container in Git?
 
-L’infrastruttura è la parte facile. Il container, cioè tag, trigger, variabili e client, è dove si fa davvero il lavoro, ed è lì che servono review e storia.
+GTM ha già una storia delle versioni. Per `TRK-142` potrei benissimo aprire il riepilogo delle modifiche nel workspace, rivederle con un collega, fare i test e pubblicare con una descrizione del genere.
 
-L’analogia con il software regge abbastanza bene: il workspace è un branch, la versione è una release, la pubblicazione è il deploy. Con un limite: in GTM c’è un solo flusso di versioni per container, quindi niente rami di release paralleli come in Git. Un workspace può comunque prendere le modifiche già pubblicate e, se ci sono conflitti, Tag Manager li mostra e chiede di risolverli ([Google](https://support.google.com/tagmanager/answer/7059647)).
+> **TRK-142 – Iscrizione alla newsletter su Meta**
+>
+> Il tag parte alla conferma dell’iscrizione. Ho verificato anche l’invio con indirizzo non valido e il ricaricamento della pagina di conferma. Nessuna modifica al tag GA4.
 
-Google stessa indica export e import del container a chi lavora con diff e Git. Nella pratica, però, è difficile. Il JSON esportato è rumoroso, e fare export e import a ogni modifica diventa pesante. L’API aiuta, perché permette di leggere solo le parti rilevanti invece del container intero. Nel repository c’è uno strumento, [gtm-export](https://github.com/paolobietolini/sgtm-handbook/tree/main/tools/gtm-export), che salva un file per ogni tag, trigger e variabile e toglie i campi che cambiano a ogni salvataggio, così il diff mostra solo le modifiche vere.
+Se lavoro da solo, mi fermerei tranquillamente qui. Rileggerei le modifiche a mente fredda, tenendo davanti i tre casi di test. Se invece voglio che lo sviluppatore che ha scritto il form possa rivedere il mio trigger nello stesso posto in cui io rivedo il suo codice, Git comincia a farmi comodo.
 
-La pipeline completa, con export, pull request, review, creazione della versione e pubblicazione via API ([riferimento](https://developers.google.com/tag-platform/tag-manager/api/reference/rest)), ha senso soprattutto in un’infrastruttura grande o in un’agenzia che deve distribuire molti container. In Dyson, con GTM 360, il problema era quasi risolto dalle zone: modificando un solo container facevamo il deploy su tutti i paesi.
+Il workspace somiglia a un branch, con un limite. GTM ha un’unica sequenza di versioni per container. Se nel frattempo qualcuno pubblica, devo [aggiornare il workspace e risolvere eventuali conflitti](https://support.google.com/tagmanager/answer/7059647) prima di concludere la review.
 
-Il vantaggio di un repository resta concreto. Si può lavorare in locale e pubblicare su un repo condiviso che guardano anche gli sviluppatori, così Tag Manager smette di essere una scatola nera. E ci possono lavorare anche LLM e agenti, che usano la stessa API: per esempio il mio [GTM MCP Server](https://github.com/paolobietolini/gtm-mcp-server), ora archiviato, o quello mantenuto da [Stape](https://stape.io/solutions/gtm-mcp-server). Con un account proprio e il solo permesso Modifica, un agente apre una proposta da rivedere, ma non può creare versioni né pubblicare ([Google](https://support.google.com/tagmanager/answer/6107011)).
+Si può [esportare il container in JSON](https://support.google.com/tagmanager/answer/6106997), ma leggere le differenze fra due export è piuttosto scomodo. Ho scritto [gtm-export](https://github.com/paolobietolini/sgtm-handbook/tree/main/tools/gtm-export) per avere un file per tag, trigger e variabile ed eliminare i campi che cambiano a ogni salvataggio.
 
-## Un esempio, dall’inizio alla fine
+Per la newsletter, confrontando il workspace con la versione di partenza, mi aspetto di trovare nella pull request un tag e un trigger nuovi. Se vedo anche una modifica al vecchio trigger del form, so già cosa chiedere a chi ha aperto la pull request. Probabilmente sono io.
 
-Mettiamo insieme i pezzi con una modifica qualsiasi: il marketing chiede di mandare a Meta l’iscrizione alla newsletter, oltre che a GA4.
+Finita la review, controllo che il workspace sia ancora quello che abbiamo rivisto, pubblico in GTM e faccio il merge. Terraform qui non c’entra niente. L’infrastruttura è rimasta esattamente com’era.
 
-1. **Il ticket.** La richiesta diventa un ticket, per esempio TRK-142, con cosa serve e perché.
-2. **Il workspace.** Apro un workspace che si chiama TRK-142. Dentro c’è solo questa modifica, nient’altro.
-3. **I casi di test, prima di toccare qualcosa.** Cosa deve succedere: l’evento parte solo dopo un’iscrizione andata a buon fine, e una volta sola. Scrivo anche le scelte che faccio e i casi limite che lascio fuori.
-4. **La traccia.** Fatta la modifica, esporto il workspace TRK-142 con gtm-export e apro una pull request: il diff mostra un tag e un trigger nuovi, nient’altro. L’infrastruttura non è cambiata, quindi Terraform resta com’è.
-5. **La review.** Un collega, un LLM o io stesso a mente fredda: la modifica fa quello che dice il ticket, e niente di più?
-6. **La pubblicazione.** Nome della versione e descrizione dicono cosa cambia e rimandano a TRK-142. Poi faccio il merge della pull request.
+Se devo distribuire la stessa modifica su decine di container, posso automatizzare anche la creazione e la pubblicazione della versione con le [API di Tag Manager](https://developers.google.com/tag-platform/tag-manager/api/reference/rest). In Dyson avevamo risolto buona parte del problema con le zone di GTM 360. Modificando un solo container riuscivamo a pubblicare su tutti i paesi.
 
-Fra sei mesi qualcuno nota che le iscrizioni su Meta sono raddoppiate. Cerco TRK-142, trovo la versione, il diff e i casi di test, e scopro in pochi minuti se il problema è nella modifica o altrove. Se serve, tolgo solo quella modifica in un nuovo workspace. Ripubblicare una versione di sei mesi fa annullerebbe anche tutto quello che è venuto dopo. Niente di tutto questo richiede strumenti speciali: solo l’abitudine di lavorare così. Test, osservabilità e contratto sul dato restano fuori di proposito: nell’ultimo articolo metto tutto insieme in un’implementazione completa, su una delle infrastrutture del repository.
+## Sei mesi dopo
 
-## Dove siamo
+Il marketing mi scrive che da ieri su Meta le iscrizioni sono raddoppiate. Cerco `TRK-142`, recupero i casi di test e provo a ricaricare la pagina di conferma. Parte di nuovo l’evento.
 
-A questo punto abbiamo un servizio che si ricrea da un repository e un container che cambia solo dopo una review. Ora che è codice si può testare, aggiornare e osservare: è la parte 2.
+La tentazione è ripubblicare la versione precedente a `TRK-142`. Così facendo mi giocherei anche sei mesi di modifiche che con la newsletter non hanno niente a che vedere. Preferisco aprire un workspace sulla versione attuale e correggere solo quello che ho appena riprodotto.
 
-Il codice di questo articolo è in [sgtm-handbook](https://github.com/paolobietolini/sgtm-handbook), le altre parti arriveranno sotto il tag [#sgtm-handbook](/tags/sgtm-handbook/).&#32;
+Se volete fare una prova, aprite l’ultima versione che avete pubblicato. Riuscite a capire perché avete fatto quella modifica e come fareste oggi a verificare che funzioni ancora?
+
+Mi resta una domanda. Fra il primo evento doppio e la telefonata del marketing, quante altre iscrizioni abbiamo contato due volte? Nella seconda parte provo ad accorgermene un po’ prima.
+
+Il codice è in [sgtm-handbook](https://github.com/paolobietolini/sgtm-handbook). Gli articoli della serie sono sotto il tag [#sgtm-handbook](/tags/sgtm-handbook/).
