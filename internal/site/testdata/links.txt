@@ -119,14 +119,6 @@
 /posts/datalayer-design/#perché-questo-è-un-problema
 /posts/datalayer-design/#utilizzo-della-variabile-object-keys-remapper
 /posts/datalayer-design/#variabili-permanenti-nel-datalayer
-/posts/doing-more-not-doing-new/
-/posts/doing-more-not-doing-new/#everyone-can-build-software
-/posts/doing-more-not-doing-new/#ideas-are-the-bottleneck
-/posts/doing-more-not-doing-new/#survivorship-bias
-/posts/doing-more-not-doing-new/#the-matthew-effect
-/posts/doing-more-not-doing-new/#the-rearview-mirror
-/posts/doing-more-not-doing-new/#where-things-are-actually-moving
-/posts/doing-more-not-doing-new/#wrappers-and-shadows
 /posts/fix-direct-traffic-spa/
 /posts/fix-direct-traffic-spa/#additional-considerations
 /posts/fix-direct-traffic-spa/#common-pitfalls
@@ -654,7 +646,6 @@
 /posts/writing-hexdump-from-scratch/#what-i-learned
 /posts/writing-hexdump-from-scratch/#what-is-hexdump
 /posts/writing-hexdump-from-scratch/#why
-/posts/you-dont-need-a-landlord-to-censor-you/
 /privacy/
 /privacy/it/
 /tags/
@@ -679,10 +670,7 @@
 /tags/google-tag-manager/
 /tags/gtm/
 /tags/javascript/
-/tags/llm/
 /tags/performance/
-/tags/privacy/
-/tags/productivity/
 /tags/server-side/
 /tags/spa/
 /tags/spark/
