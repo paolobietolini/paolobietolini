@@ -2,6 +2,7 @@
 title: Un DataLayer Coerente per il Tuo E-commerce Come Superare i Limiti dello Standard di Google
 date: 2025-04-04
 lang: it
+translation: consistent-ecommerce-data-layer
 description: Come progettare un dataLayer coerente per l'e-commerce, superando i limiti dello standard Google GA4 con una struttura dati scalabile e manutenibile.
 tags: [data-layer, ga4, ecommerce]
 ---
@@ -77,7 +78,7 @@ Il concetto alla base è semplice: ogni evento deve seguire la logica _oggetto_a
 - **Azione**: descrive l’interazione che avviene su quell’elemento (es. click, visualizzazione, invio).
 
 Questo approccio offre un vantaggio immediato: semplifica l’analisi dei dati.
-Ad esempio, se volessi analizzare il comportamento degli utenti durante la navigazione di una lista prodotti, basterebbe filtrare gli eventi con il prefisso `product__` (es. `productListView`, `productView`, `productSelect`). Questo aiuta a mantenere gli eventi ordinati in modo logico e facilita la lettura.
+Ad esempio, se volessi analizzare il comportamento degli utenti durante la navigazione di una lista prodotti, basterebbe filtrare gli eventi con il prefisso `product` (es. `productListView`, `productView`, `productSelect`). Questo aiuta a mantenere gli eventi ordinati in modo logico e facilita la lettura.
 
 📌 _Nota:_ In GA4 la naming convention è differente, ma è possibile ovviare al problema utilizzando una **dimensione personalizzata a livello di evento** per conservare il nome originale dell'evento secondo la vostra naming convention (_object-action_). Questo vi permetterà di analizzare i dati in GA4 utilizzando la vostra struttura logica, pur mantenendo la compatibilità con il modello dati di Google.
 
@@ -155,7 +156,7 @@ window.dataLayer.push({
 });
 ```
 
-Data la persistenza degli eventi e degli oggetti nel dataLayer non ci sarà necessità di inviare nuovamente questi parametri con gli eventi successivi, infatti se nella stessa pagina volessi inviare l'evento relativo alla visualizzazione del prodotto, mi basterebbe inviare nel dataLayer l'oggetto `product`:
+Data la persistenza degli eventi e degli oggetti nel dataLayer non ci sarà necessità di inviare nuovamente questi parametri con gli eventi successivi, infatti se nella stessa pagina volessi inviare l'evento relativo alla visualizzazione del prodotto, mi basterebbe inviare nel dataLayer l'oggetto `items`:
 
 ```js
 window.dataLayer.push({
@@ -175,9 +176,10 @@ window.dataLayer.push({
 });
 ```
 
-Per una visualizzazione di una lista di prodotti, basterà' cambiare il nome dell'evento e aggiungere prodotti all'array `items`:
+Prima di ogni evento con `items`, azzerate l'array con `dataLayer.push({ items: null })`. GTM unisce gli array invece di sostituirli, quindi i prodotti dell'evento precedente possono restare in quello nuovo.
 
 ```js
+dataLayer.push({ items: null })
 window.dataLayer.push({
   event: 'productListView',
   items: [
@@ -268,7 +270,7 @@ Di seguito una proposta di azioni ed oggetti per un e commerce. La libertà di p
 | Video    | Completamento                          | `videoComplete`                               |
 | Download | File Scaricato                         | `fileDownload`                                |
 
-Questa tabella può essere espansa, modificata e personalizzata anche per altre categorie merceologiche (Hotel: `hotelView`, `bookingConfirm`; Blog: `articleView`, `commentSubmit`; Vetrine: `storeLocationView`, `getDirections` etc..). L'importante è mantenere la coerenza con il framework _object-action_.
+Questa tabella può essere espansa, modificata e personalizzata anche per altre categorie merceologiche (Hotel: `hotelView`, `bookingConfirm`; Blog: `articleView`, `commentSubmit`; Vetrine: `storeLocationView`, `directionsGet` etc..). L'importante è mantenere la coerenza con il framework _object-action_.
 
 ### **Organizzare gli Eventi con le Categorie**
 
