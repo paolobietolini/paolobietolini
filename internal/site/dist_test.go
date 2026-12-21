@@ -147,6 +147,7 @@ func first(r *regexp.Regexp, s string) string {
 
 // sourcePost is read with plain regexps, not with the site's own parser, so a parser bug cannot hide here.
 type sourcePost struct {
+	slug, translation        string // file names without .md
 	title, lang, description string
 	tags                     []string
 	draft, featured          bool
@@ -180,7 +181,8 @@ func sourcePosts(t *testing.T) []sourcePost {
 		}
 		fm := strings.SplitN(string(b), "\n---", 2)[0]
 		get := func(k string) string { return unquote(first(re(`(?m)^`+k+`:\s*(.*)$`), fm)) }
-		p := sourcePost{title: get("title"), lang: get("lang"), description: get("description"),
+		p := sourcePost{slug: strings.TrimSuffix(filepath.Base(f), ".md"), translation: get("translation"),
+			title: get("title"), lang: get("lang"), description: get("description"),
 			draft: get("draft") == "true", featured: get("featured") == "true"}
 		for _, tag := range strings.Split(strings.Trim(get("tags"), "[]"), ",") {
 			if tag = unquote(tag); tag != "" {
@@ -592,12 +594,28 @@ func TestScriptsCannotSendOrStoreData(t *testing.T) {
 
 // Search engines ignore hreflang unless both pages list each other and themselves.
 func TestTranslations(t *testing.T) {
-	pairs := map[string]string{ // English: Italian
-		"on-premise-sgtm-docker-implementation":                               "tag-manager-server-side-on-premise-docker",
-		"running-server-side-gtm-in-production-infrastructure-releases":       "configurazione-professionale-gtm-server-side-infrastruttura-rilascio",
-		"running-server-side-gtm-in-production-testing-updates-observability": "configurazione-professionale-gtm-server-side-test-aggiornamenti-osservabilita",
-		"server-side-tracking-overview":                                       "gtm-server-side-panoramica",
-		"what-happens-when-you-call-datalayer-push":                           "cosa-succede-quando-chiami-datalayer-push",
+	pairs := map[string]string{} // English: Italian, from each post's translation field
+	pub, _ := publishedSource(t)
+	lang := map[string]string{}
+	for _, p := range pub {
+		lang[p.slug] = p.lang
+	}
+	for _, p := range pub {
+		if p.translation == "" {
+			continue
+		}
+		en, it := p.slug, p.translation
+		if p.lang == "it" {
+			en, it = it, en
+		}
+		if lang[en] != "en" || lang[it] != "it" {
+			t.Errorf("%s: translation %s must pair an English and an Italian post", p.slug, p.translation)
+			continue
+		}
+		pairs[en] = it
+	}
+	if len(pairs) == 0 {
+		t.Fatal("no translation pairs found in the posts' front matter")
 	}
 	paired := map[string]bool{}
 	for en, it := range pairs {
