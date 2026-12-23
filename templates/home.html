@@ -20,6 +20,18 @@
   </dl>
 </section>
 
+{{with .Site.Handbook}}<section class="home-section" aria-labelledby="handbook-title">
+  <div class="handbook-card">
+    <div>
+      <p class="eyebrow meta">free handbook</p>
+      <h2 id="handbook-title"><a href="/handbook/">{{.Title}}</a></h2>
+      <p>{{.Description}}</p>
+      <p class="meta">{{.Details}}</p>
+    </div>
+    <img src="{{.Cover}}" width="1241" height="1755" loading="lazy" decoding="async" alt="">
+  </div>
+</section>{{end}}
+
 {{with .Data.Featured}}<section class="home-section" aria-labelledby="featured-title">
   <p class="eyebrow meta">featured · {{len .}}</p>
   <h2 id="featured-title">Featured</h2>

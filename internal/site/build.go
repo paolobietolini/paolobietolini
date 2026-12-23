@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -242,6 +243,8 @@ func (b *builder) writePages(posts []*Post, tags []*Tag) error {
 		{"home", page{Path: "/", Wide: true, JSONLD: ld, Data: map[string]any{
 			"Waves": heroWaves(), "Featured": featured, "Latest": posts[:min(5, len(posts))],
 		}}},
+		{"handbook", page{Path: "/handbook/", Title: config.Handbook.Title, Wide: true,
+			Description: config.Handbook.Description, Image: origin + config.Handbook.Image}},
 		{"posts", page{Path: "/posts/", Title: "Posts", Data: map[string]any{
 			"Posts": posts, "TopTags": tags[:min(10, len(tags))],
 		}}},
@@ -270,6 +273,7 @@ func (b *builder) writePages(posts []*Post, tags []*Tag) error {
 			Path: p.URL(), Title: p.Title, Description: p.Description, Lang: p.Lang, Image: imageURL(p),
 			Wide: true, JSONLD: ld, Alternates: postAlternates(p), Data: map[string]any{
 				"Post": p, "TOC": toc(p.Headings), "Newer": newer, "Older": older, "Labels": labels[p.Lang],
+				"Handbook": slices.Contains(p.Tags, config.Handbook.Tag),
 			},
 		}})
 	}

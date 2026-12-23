@@ -21,6 +21,7 @@
         {{range .}}<li><a class="chip" href="/tags/{{tagSlug .}}/"><span aria-hidden="true">#</span> {{.}}</a></li>
         {{end -}}
       </ul>{{end}}
+      {{if .Handbook}}<p class="post-handbook"><a href="/handbook/">{{$t.Handbook}} →</a></p>{{end}}
       {{if or .Newer .Older}}<nav class="post-nav" aria-label="{{$t.Previous}} / {{$t.Next}}">
         {{with .Older}}<a class="post-nav-prev" rel="prev" href="{{.URL}}">
           <span class="meta">« {{$t.Previous}}</span>

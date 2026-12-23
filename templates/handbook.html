@@ -1,0 +1,26 @@
+{{define "main"}}{{with .Site.Handbook}}
+<section class="handbook">
+  <div>
+    <p class="eyebrow meta">free handbook</p>
+    <h1>{{.Title}}</h1>
+    <p class="handbook-lead">{{.Description}}</p>
+    <p>It grew out of <a href="/tags/{{.Tag}}/">my three articles</a> on running server-side GTM. The articles explain how I got here. The handbook is for doing the work.</p>
+    <p><a class="btn-primary" href="{{.PDF}}">Read the PDF <span aria-hidden="true">↓</span></a></p>
+    <p class="meta">{{.Details}}</p>
+
+    <h2>What is inside</h2>
+    <ol class="handbook-chapters">
+      {{range .Chapters}}<li><b>{{.Label}}</b> {{.Value}}</li>
+      {{end -}}
+    </ol>
+    <p>There are also three sheets to print and fill in: an event contract, a release sheet and a page for who does what.</p>
+
+    <h2>Where to start</h2>
+    <p>Page 3 has a route for you, whether you ask for the tracking, build the tags or run the server. You don’t need to write code to use the first chapter.</p>
+
+    <h2>What was tested</h2>
+    <p>I checked it in December 2026 with tagging server image 4.10.0. The code is in the <a href="{{.Repo}}">sgtm-handbook</a> repository. The deployments have run, but none has handled live traffic, and nothing was tested with Meta itself. The handbook says what was tested and how.</p>
+  </div>
+  <a class="handbook-cover" href="{{.PDF}}" tabindex="-1" aria-hidden="true"><img src="{{.Cover}}" width="1241" height="1755" alt=""></a>
+</section>
+{{end}}{{end}}

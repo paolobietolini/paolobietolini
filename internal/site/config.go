@@ -19,6 +19,13 @@ type Skill struct {
 
 type Contact struct{ Pitch, Note, Label, Href string }
 
+type Handbook struct {
+	Title, Description, Tag string // posts with Tag link to the handbook
+	PDF, Cover, Image, Repo string
+	Details                 string
+	Chapters                []Pair
+}
+
 type Config struct {
 	Name, Tagline, Description string
 	Intro, About               []string // one string per paragraph
@@ -26,6 +33,7 @@ type Config struct {
 	Facts                      []Pair
 	Skills                     []Skill
 	Contact                    Contact
+	Handbook                   Handbook
 }
 
 var config = Config{
@@ -76,13 +84,33 @@ posts come from.`,
 		Label: "hello@paolobietolini.com",
 		Href:  "mailto:hello@paolobietolini.com",
 	},
+	Handbook: Handbook{
+		Title:       "Server-side GTM in production",
+		Description: "A handbook for looking after a tagging server, worked through with one newsletter sign-up form.",
+		Tag:         "sgtm-handbook",
+		PDF:         "/sgtm-handbook.pdf",
+		Cover:       "/images/handbook/cover.png",
+		Image:       "/images/handbook/og.png",
+		Repo:        "https://github.com/paolobietolini/sgtm-handbook",
+		Details:     "PDF · 43 pages · 1 MB · free, no email needed",
+		Chapters: []Pair{
+			{"Agree", "What counts, and who may receive it"},
+			{"Run", "The service, its settings and its updates"},
+			{"Release", "Changing the container and undoing it"},
+			{"Test", "Six cases, by hand and automated"},
+			{"Watch", "Comparing, rejecting, counting and alerting"},
+			{"Respond", "What to check when the numbers look wrong"},
+		},
+	},
 }
 
 // labels are the UI strings on post pages; they follow the post's language, except Translation, which
 // is written in the language it links to.
-var labels = map[string]struct{ Contents, Previous, Next, Translation string }{
-	"en": {"Contents", "Previous post", "Next post", "Versione italiana"},
-	"it": {"Indice", "Articolo precedente", "Articolo successivo", "English version"},
+var labels = map[string]struct{ Contents, Previous, Next, Translation, Handbook string }{
+	"en": {"Contents", "Previous post", "Next post", "Versione italiana",
+		"The series is also a free handbook, for doing the work"},
+	"it": {"Indice", "Articolo precedente", "Articolo successivo", "English version",
+		"La serie è anche un handbook gratuito, in inglese"},
 }
 
 // Robots listed by name in robots.txt.

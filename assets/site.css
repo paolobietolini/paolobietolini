@@ -170,6 +170,44 @@ a.chip:hover { color: var(--ink); border-color: var(--muted); }
 .home-section h2 { margin: 0 0 24px; }
 .home-latest .post-list, .home-latest > p { max-width: 720px; }
 
+.handbook-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 32px;
+  overflow: hidden;
+  max-height: 240px;
+  padding: 28px 32px 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+.handbook-card:hover { border-color: var(--muted); }
+.handbook-card > div { padding-bottom: 28px; }
+.handbook-card h2 { margin: 0 0 10px; }
+.handbook-card h2 a { color: var(--ink); text-decoration: none; }
+.handbook-card h2 a::after { content: ""; position: absolute; inset: 0; }
+.handbook-card:hover h2 a { color: var(--accent); }
+.handbook-card p { margin: 0 0 10px; color: var(--text-2); }
+.handbook-card .meta { color: var(--muted); }
+.handbook-card img, .handbook-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+@media (max-width: 640px) {
+  .handbook-card { grid-template-columns: minmax(0, 1fr); max-height: none; padding: 24px 20px 0; }
+  .handbook-card > div { padding-bottom: 24px; }
+  .handbook-card img { display: none; }
+}
+
+.handbook { display: grid; gap: 48px; padding-top: 48px; }
+.handbook > div > p { max-width: var(--measure); color: var(--text-2); }
+.handbook h2 { margin: 48px 0 12px; }
+.handbook .handbook-lead { font-size: 1.25rem; color: var(--ink); }
+.handbook-chapters { margin: 0 0 20px; padding-left: 1.4em; color: var(--text-2); }
+.handbook-chapters li { padding: 4px 0; }
+.handbook-chapters b { color: var(--ink); }
+@media (max-width: 839px) { .handbook-cover { display: none; } }
+@media (min-width: 840px) { .handbook { grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; padding-top: 72px; } }
+.post-footer .post-handbook { margin: 28px 0 40px; font-weight: 500; }
+
 .featured-grid { display: grid; gap: 20px; }
 @media (min-width: 720px) { .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .featured-card {
