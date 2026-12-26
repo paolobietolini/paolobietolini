@@ -57,7 +57,8 @@ coding, privacy and learn how the world works.`,
 	Socials: []Link{
 		{Label: "GitHub", Href: "https://github.com/paolobietolini"},
 		{Label: "LinkedIn", Href: "https://www.linkedin.com/in/paolobietolini"},
-		{Label: "Mastodon", Href: "https://hachyderm.io/@sprawz", Rel: "me"},
+		{Label: "Mastodon", Href: "https://hachyderm.io/@pbn", Rel: "me"},
+		{Label: "BlueSky", Href: "https://bsky.app/profile/paolobietolini.com"},
 		{Label: "MacchinaZero", Href: "https://macchinazero.com/u/pbn"},
 	},
 	Facts: []Pair{
@@ -75,8 +76,8 @@ posts come from.`,
 	},
 	Skills: []Skill{
 		{"Analytics", []string{"GA4", "Adobe Analytics", "BigQuery"}},
-		{"Tag management", []string{"GTM", "Server-side GTM", "Google Tag Gateway", "Consent Mode v2"}},
-		{"Engineering", []string{"JavaScript", "TypeScript", "C", "Docker", "Astro"}},
+		{"Tag management", []string{"Google Tag Manager", "Adobe Tags", "Google Tag Gateway", "Consent Mode v2"}},
+		{"Engineering", []string{"JavaScript", "TypeScript", "C", "Docker"}},
 	},
 	Contact: Contact{
 		Pitch: "Need your tracking audited, rebuilt or explained?",
