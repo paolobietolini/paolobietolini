@@ -18,8 +18,6 @@ Before watching the video, though, I challenged myself to implement the game on 
 
 This article describes what I learned over two days and three implementations.
 
-> The full programs are at the bottom of the page or on [Codeberg](https://codeberg.org/sprawz/c-learning/src/branch/main/projects/CGoL). Throughout the article I'll only include snippets that help follow the reasoning.
-
 > I won't go deep into the game itself, to keep the article from ballooning and drifting from its purpose. The Wikipedia page covers the details very well; here I'll only state the general rules, as context for the code.
 
 <p><a href="https://commons.wikimedia.org/wiki/File:Gospers_glider_gun.gif#/media/File:Gospers_glider_gun.gif"><img src="/images/blog/2026/gospers-glider-gun.gif" width="250" height="180" loading="lazy" decoding="async" alt="Animation of Gosper's glider gun in Conway's Game of Life emitting a steady stream of gliders"></a><br>By <a href="//commons.wikimedia.org/wiki/User:LucasVB" title="User:LucasVB">Lucas Vieira</a> - <span class="int-own-work" lang="en">Own work</span>, <a href="http://creativecommons.org/licenses/by-sa/3.0/" title="Creative Commons Attribution-Share Alike 3.0">CC BY-SA 3.0</a>, <a href="https://commons.wikimedia.org/w/index.php?curid=101736">Link</a></p>
@@ -402,7 +400,6 @@ What would have caught this quickly is a test with `assert()` — which I didn't
 
 ### The Scripts
 
-The full programs are also available on my [Codeberg repo](https://codeberg.org/sprawz/c-learning/src/branch/main/projects/CGoL).
 
 ```c
 // Game Of Life v1

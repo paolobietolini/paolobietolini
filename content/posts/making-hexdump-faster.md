@@ -6,7 +6,6 @@ description: I made my from-scratch hexdump 23× faster on a 50 MiB file. The bi
 tags: [c, performance]
 ---
 
-> Both versions are on my [Codeberg](https://codeberg.org/sprawz/c-learning/src/branch/main/projects/hexdump): `hexdumb.c` is the original, `hexdumb_buffered.c` is the one this post is about.
 
 At the end of [writing hexdump from scratch](/posts/writing-hexdump-from-scratch/) I wrote this:
 

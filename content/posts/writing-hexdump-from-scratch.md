@@ -8,8 +8,6 @@ tags: [c]
 
 There's a video version of this post: [watch it on YouTube](https://www.youtube.com/watch?v=UhkKQR7jHBc).
 
-> The script is available on my [Codeberg](https://codeberg.org/sprawz/c-learning/src/branch/main/projects/hexdump/hexdumb.c)
-
 ## What is hexdump?
 
 Say we want to inspect a corrupted file. To figure out its real type we can check its [signature](https://en.wikipedia.org/wiki/List_of_file_signatures), the first few bytes of the file. On Unix-like systems, the tool for the job is [hexdump](https://en.wikipedia.org/wiki/Hex_dump): a program that shows the hexadecimal content of a file or of a data stream.

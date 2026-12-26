@@ -4,6 +4,7 @@ description: How to rebuild a tagging server and trace a container change six mo
 lang: en
 date: 2026-12-19
 tags: [sgtm-handbook, server-side]
+featured: true
 ---
 
 At Dyson we didn’t publish on Fridays. Come to think of it, between Black Friday and 8 January we didn’t publish at all.
